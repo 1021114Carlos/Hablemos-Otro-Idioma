@@ -1,0 +1,435 @@
+body {
+    margin: 0;
+    background: #101827;
+}
+
+#hoi10 {
+    background: #101827;
+    color: #fff;
+    font: 15px system-ui, sans-serif;
+    overflow: hidden;
+    color-scheme: dark;
+}
+
+#hoi10 * {
+    box-sizing: border-box;
+}
+
+button, input, select, textarea {
+    font: inherit;
+}
+
+button {
+    border: 0;
+    border-radius: 9px;
+    padding: 12px 16px;
+    font-weight: 750;
+    cursor: pointer;
+}
+
+button:disabled {
+    cursor: not-allowed;
+}
+
+button:hover:not(:disabled) {
+    transform: translateY(-2px);
+}
+
+.yellow {
+    background: #ffdb32;
+    color: #000;
+}
+
+.light {
+    background: #354359;
+    color: #fff;
+}
+
+header {
+    padding: 18px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.logo {
+    font-size: 21px;
+    font-weight: 900;
+    letter-spacing: -.9px;
+}
+
+.hero {
+    background: #008b45;
+    color: #000;
+    padding: 45px 6%;
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 24px;
+    align-items: center;
+}
+
+h1 {
+    font-size: clamp(35px, 6vw, 59px);
+    letter-spacing: -2px;
+    line-height: 1.03;
+    margin: 14px 0;
+}
+
+h2 {
+    font-size: 27px;
+    letter-spacing: -.8px;
+    margin: 0 0 14px;
+}
+
+p {
+    line-height: 1.6;
+}
+
+.eyebrow {
+    font-size: 11px;
+    font-weight: 850;
+    letter-spacing: 1.7px;
+}
+
+.art {
+    background: #ffdb32;
+    border-radius: 25px;
+    padding: 20px;
+    transform: rotate(3deg);
+}
+
+.bubble {
+    background: #101827;
+    color: #fff;
+    border-radius: 14px;
+    padding: 16px;
+    margin: 9px 0;
+    font-size: 23px;
+    font-weight: 850;
+}
+
+.metrics {
+    display: flex;
+    justify-content: space-around;
+    text-align: center;
+    padding: 22px 4%;
+    background: #1d293b;
+    gap: 8px;
+}
+
+.metrics b {
+    display: block;
+    font-size: 28px;
+    color: #50ef9b;
+}
+
+.section {
+    padding: 30px 5%;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.course {
+    padding: 22px 16px;
+    border-radius: 17px;
+    display: flex;
+    flex-direction: column;
+}
+
+.course h3 {
+    font-size: 23px;
+    line-height: 1.12;
+    letter-spacing: -.6px;
+    margin: 12px 0 0;
+}
+
+.course p {
+    font-size: 14px;
+    flex: 1;
+}
+
+.course button {
+    background: #101827;
+    color: #fff;
+}
+
+.greeting {
+    font-size: 34px;
+    font-weight: 700;
+    line-height: 1.25;
+    opacity: 1;
+}
+
+.spanish {
+    background: #ffdb32;
+    color: #000;
+}
+
+.english {
+    background: #008b45;
+    color: #000;
+}
+
+.finance {
+    background: #5425b5;
+    color: #fff;
+}
+
+.row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.panel {
+    border: 1px solid #65758b;
+    background: #1d293b;
+    color: #fff;
+    border-radius: 16px;
+    padding: 20px;
+}
+
+.tabs {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+    margin: 12px 0;
+}
+
+.tabs button {
+    background: #354359;
+    color: #fff;
+}
+
+.tabs .active {
+    background: #ffdb32;
+    color: #000;
+}
+
+label {
+    display: block;
+    font-size: 14px;
+    font-weight: 750;
+    margin: 12px 0 6px;
+}
+
+input:not([type=checkbox]),
+select,
+textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #91a3ba;
+    border-radius: 9px;
+    background: #101827;
+    color: #fff;
+}
+
+input::placeholder {
+    color: #fff;
+    opacity: 1;
+}
+
+.slots {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 16px 0;
+}
+
+.slot {
+    width: 100%;
+    background: #008b45;
+    color: #000;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.slot.limited {
+    background: #ffdb32 !important;
+    color: #000 !important;
+}
+
+.slot.unavailable {
+    background: #414b5d;
+    color: #fff;
+}
+
+.selected {
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+}
+
+.muted {
+    font-size: 13px;
+    color: #fff;
+}
+
+.notice {
+    background: #101827;
+    color: #fff;
+    padding: 14px;
+    border: 1px solid #65758b;
+    border-radius: 10px;
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 12px 0;
+}
+
+.full {
+    width: 100%;
+    margin-top: 12px;
+}
+
+.danger {
+    background: #a52020;
+    color: #fff;
+}
+
+.success {
+    position: relative;
+    overflow: hidden;
+    text-align: center;
+    background: #101827;
+    border: 2px solid #50ef9b;
+    border-radius: 16px;
+    padding: 32px 12px;
+    min-height: 235px;
+}
+
+.tick {
+    display: inline-grid;
+    place-items: center;
+    background: #008b45;
+    color: #000;
+    border-radius: 50%;
+    width: 68px;
+    height: 68px;
+    font-size: 40px;
+}
+
+footer {
+    background: #080d15;
+    padding: 26px 5%;
+}
+
+.sticky {
+    display: none;
+    position: sticky;
+    bottom: 0;
+    background: #101827;
+    padding: 10px;
+    z-index: 10;
+}
+
+.sticky button {
+    width: 100%;
+}
+
+.error {
+    background: #8c2020;
+    color: #fff;
+    padding: 12px;
+    border-radius: 9px;
+    margin-top: 12px;
+}
+
+.error:empty {
+    display: none;
+}
+
+.confetti {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 20;
+}
+
+.particle {
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+}
+
+.green {
+    color: #50ef9b;
+}
+
+.booking {
+    background: #080d15;
+}
+
+.private-section {
+    padding-top: 0;
+}
+
+.logo small {
+    display: block;
+    font-size: 10px;
+    letter-spacing: 2px;
+    margin-top: 5px;
+}
+
+.bubble.english {
+    background: #008b45;
+    color: #000;
+}
+
+.bubble.finance {
+    background: #5425b5;
+}
+
+.wait {
+    width: 100%;
+    font-size: 12px;
+    padding: 8px;
+    margin-top: 5px;
+}
+
+.total {
+    font-size: 30px;
+    color: #50ef9b;
+}
+
+@media (max-width: 600px) {
+
+    .hero {
+        grid-template-columns: 1fr;
+        padding: 32px 5%;
+    }
+
+    .art {
+        display: none;
+    }
+
+    .cards {
+        grid-template-columns: 1fr;
+    }
+
+    .section {
+        padding: 24px 4%;
+    }
+
+    .panel {
+        padding: 15px;
+    }
+
+    .sticky {
+        display: block;
+    }
+
+    .metrics b {
+        font-size: 23px;
+    }
+}
