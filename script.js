@@ -669,13 +669,6 @@ function bookingView() {
                 </div>
 
                 ${btn(
-                    'replay',
-                    t('Replay confetti — prototype test',
-                      'Repetir confeti — prueba'),
-                    'light full'
-                )}
-
-                ${btn(
                     'manage',
                     t('Manage my booking', 'Gestionar mi reserva'),
                     'yellow full'
@@ -1266,11 +1259,6 @@ r.addEventListener('click', e => {
 
         render();
         jump();
-        return;
-    }
-
-    if (a === 'replay') {
-        celebrate();
         return;
     }
 
