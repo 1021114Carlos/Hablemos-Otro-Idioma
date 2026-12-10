@@ -60,6 +60,13 @@ header {
     letter-spacing: -.9px;
 }
 
+.logo small {
+    display: block;
+    font-size: 10px;
+    letter-spacing: 2px;
+    margin-top: 5px;
+}
+
 .hero {
     background: #008b45;
     color: #000;
@@ -108,6 +115,15 @@ p {
     margin: 9px 0;
     font-size: 23px;
     font-weight: 850;
+}
+
+.bubble.english {
+    background: #008b45;
+    color: #000;
+}
+
+.bubble.finance {
+    background: #5425b5;
 }
 
 .metrics {
@@ -374,22 +390,6 @@ footer {
     padding-top: 0;
 }
 
-.logo small {
-    display: block;
-    font-size: 10px;
-    letter-spacing: 2px;
-    margin-top: 5px;
-}
-
-.bubble.english {
-    background: #008b45;
-    color: #000;
-}
-
-.bubble.finance {
-    background: #5425b5;
-}
-
 .wait {
     width: 100%;
     font-size: 12px;
@@ -402,8 +402,66 @@ footer {
     color: #50ef9b;
 }
 
-@media (max-width: 600px) {
+/* Updated weekly enrollment calendar */
 
+#book .week-scroll {
+    overflow-x: auto;
+    padding: 4px;
+    margin: 16px 0;
+}
+
+#book .week-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(86px, 1fr));
+    gap: 3px;
+    min-width: 620px;
+}
+
+#book .week-head,
+#book .week-closed {
+    background: #354359;
+    border-radius: 5px;
+    text-align: center;
+    padding: 8px 2px;
+}
+
+#book .week-head small {
+    display: block;
+}
+
+#book .week-cell .slot {
+    min-height: 78px;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 8px 2px;
+    border-radius: 5px;
+    font-size: 12px;
+    gap: 4px;
+}
+
+#book .week-cell .slot small {
+    font-size: 12px;
+}
+
+#book .week-closed {
+    display: grid;
+    place-items: center;
+    min-height: 78px;
+    font-size: 12px;
+}
+
+#book .week-cell .wait {
+    font-size: 10px;
+    padding: 3px;
+    line-height: 1.2;
+}
+
+#book .week-cell .selected {
+    outline-offset: -3px;
+}
+
+@media (max-width: 600px) {
     .hero {
         grid-template-columns: 1fr;
         padding: 32px 5%;
