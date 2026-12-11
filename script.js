@@ -190,94 +190,223 @@ const btn = (a, label, cls = 'light') =>
 
 /* CONFETTI */
 
+
+/* CONFETTI */
+
 function celebrate() {
+
     const box = r.querySelector('#celebration');
 
     if (!box) return;
 
-    box.scrollIntoView({ block: 'center' });
-
     box.querySelectorAll('.confetti')
         .forEach(x => x.remove());
 
-    if (
-        matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) return;
+    box.scrollIntoView({
+        block: 'center',
+        behavior: 'instant'
+    });
 
-    const layer = document.createElement('div');
+    requestAnimationFrame(() => {
 
-    layer.className = 'confetti';
-    layer.setAttribute('aria-hidden', 'true');
+        requestAnimationFrame(() => {
 
-    box.appendChild(layer);
+            if (!box.isConnected) return;
 
-    const w = box.clientWidth;
-    const h = box.clientHeight;
+            const layer = document.createElement('div');
 
-    const colors = [
-        '#ffdb32',
-        '#50ef9b',
-        '#ff3876',
-        '#5794ff',
-        '#ff7518',
-        '#c9b5ff',
-        '#ffffff'
-    ];
+            layer.className = 'confetti';
 
-    for (let i = 0; i < 150; i++) {
-        const p = document.createElement('span');
+            layer.setAttribute('aria-hidden', 'true');
 
-        p.className = 'particle';
+            Object.assign(layer.style, {
+                position: 'absolute',
+                inset: '0',
+                width: '100%',
+                height: '100%',
+                pointerEvents: 'none',
+                overflow: 'hidden',
+                zIndex: '9999'
+            });
 
-        const size = 6 + Math.random() * 8;
-        const side = i % 2 === 0 ? 1 : -1;
-        const x = side === 1 ? 0 : w;
-        const y = h * .8;
-        const dx = side * (w * .15 + Math.random() * w * .8);
-        const rise = h * (.6 + Math.random() * .8);
-        const spin = (Math.random() - .5) * 1500;
-
-        p.style.cssText = `
-            width: ${size}px;
-            height: ${size * 1.4}px;
-            background: ${colors[i % 7]};
-            border-radius: ${i % 4 === 0 ? '50%' : '1px'};
-        `;
-
-        layer.appendChild(p);
-
-        p.animate([
-            {
-                transform: `translate(${x}px,${y}px)
-                            rotate(0deg)`,
-                opacity: 1,
-                offset: 0
-            },
-            {
-                transform: `translate(
-                    ${x + dx * .55}px,
-                    ${y - rise}px
-                ) rotate(${spin * .4}deg)`,
-                opacity: 1,
-                offset: .35
-            },
-            {
-                transform: `translate(
-                    ${x + dx}px,
-                    ${h + 30}px
-                ) rotate(${spin}deg)`,
-                opacity: 0,
-                offset: 1
+            if (getComputedStyle(box).position === 'static') {
+                box.style.position = 'relative';
             }
-        ], {
-            duration: 2400 + Math.random() * 1400,
-            delay: Math.random() * 450,
-            fill: 'both',
-            easing: 'linear'
-        });
-    }
 
-    setTimeout(() => layer.remove(), 4400);
+            box.appendChild(layer);
+
+            const w = box.clientWidth;
+            const h = box.clientHeight;
+
+            const colors = [
+                '#ffdb32',
+                '#50ef9b',
+                '#ff3876',
+                '#5794ff',
+                '#ff7518',
+                '#c9b5ff',
+                '#ffffff'
+            ];
+
+            for (let i = 0; i < 150; i++) {
+
+                const p = document.createElement('span');
+
+                p.className = 'particle';
+
+                const size = 6 + Math.random() * 8;
+
+                const side = i % 2 === 0 ? 1 : -1;
+
+                const x = side === 1 ? 0 : w;
+
+                const y = h * 0.8;
+
+                const dx = side * (
+                    w * 0.15 + Math.random() * w * 0.8
+                );
+
+                const rise = h * (
+                    0.6 + Math.random() * 0.8
+                );
+
+                const spin = (
+                    Math.random() - 0.5
+                ) * 1500;
+
+                const duration = 2400 + Math.random() * 1400;
+
+                const delay = Math.random() * 450;
+
+                Object.assign(p.style, {
+                    position: 'absolute',
+                    display: 'block',
+                    left: '0',
+                    top: '0',
+                    width: `${size}px`,
+                    height: `${size * 1.4}px`,
+                    background: colors[i % colors.length],
+                    borderRadius: i % 4 === 0 ? '50%' : '1px',
+                    pointerEvents: 'none',
+                    opacity: '0',
+                    willChange: 'transform, opacity'
+                });
+
+                layer.appendChild(p);
+
+                const frames = [
+                    {
+                        transform: `translate(${x}px, ${y}px) rotate(0deg)`,
+                        opacity: 1,
+                        offset: 0
+                    },
+                    {
+                        transform: `translate(${x + dx * 0.55}px, ${y - rise}px) rotate(${spin * 0.4}deg)`,
+                        opacity: 1,
+                        offset: 0.35
+                    },
+                    {
+                        transform: `translate(${x + dx}px, ${h + 30}px) rotate(${spin}deg)`,
+                        opacity: 0,
+                        offset: 1
+                    }
+                ];
+
+                if (typeof p.animate === 'function') {
+
+                    p.animate(frames, {
+                        duration: duration,
+                        delay: delay,
+                        fill: 'both',
+                        easing: 'linear'
+                    });
+
+                } else {
+
+                    /* Animation fallback */
+
+                    const startTime = performance.now() + delay;
+
+                    function animateParticle(now) {
+
+                        if (!p.isConnected) return;
+
+                        if (now < startTime) {
+                            requestAnimationFrame(animateParticle);
+                            return;
+                        }
+
+                        const progress = Math.min(
+                            (now - startTime) / duration,
+                            1
+                        );
+
+                        let px;
+                        let py;
+                        let rotation;
+                        let opacity;
+
+                        if (progress <= 0.35) {
+
+                            const phase = progress / 0.35;
+
+                            px = x + dx * 0.55 * phase;
+
+                            py = y - rise * phase;
+
+                            rotation = spin * 0.4 * phase;
+
+                            opacity = 1;
+
+                        } else {
+
+                            const phase = (
+                                progress - 0.35
+                            ) / 0.65;
+
+                            px = x + dx * (
+                                0.55 + 0.45 * phase
+                            );
+
+                            py = y - rise + (
+                                h + 30 - y + rise
+                            ) * phase;
+
+                            rotation = spin * (
+                                0.4 + 0.6 * phase
+                            );
+
+                            opacity = 1 - phase;
+
+                        }
+
+                        p.style.transform =
+                            `translate(${px}px, ${py}px) rotate(${rotation}deg)`;
+
+                        p.style.opacity = String(opacity);
+
+                        if (progress < 1) {
+                            requestAnimationFrame(animateParticle);
+                        }
+
+                    }
+
+                    requestAnimationFrame(animateParticle);
+
+                }
+
+            }
+
+            setTimeout(() => {
+
+                layer.remove();
+
+            }, 4600);
+
+        });
+
+    });
+
 }
 
 /* WEEKLY CALENDAR */
