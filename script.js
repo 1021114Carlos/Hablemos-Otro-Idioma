@@ -828,6 +828,92 @@ function bookingView() {
 
 /* COMPLETE WEBSITE */
 
+/* YOUTUBE PLAYLIST CONFIGURATION */
+
+const youtubePlaylists = {
+    conversationalSpanish: "",
+    conversationalEnglish: "",
+    financeEnglish: "",
+    financeSpanish: ""
+};
+
+function youtubePlayer(playlistId, title, language) {
+    const validId = /^[A-Za-z0-9_-]+$/.test(playlistId);
+
+    return `
+        <div class="program-video">
+            <div class="video-title">${title}</div>
+            <div class="video-language">${language}</div>
+
+            <div class="video-frame">
+                ${validId ? `
+                    <iframe
+                        src="https://www.youtube-nocookie.com/embed/videoseries?list=${playlistId}"
+                        title="${title}"
+                        loading="lazy"
+                        allow="encrypted-media; picture-in-picture; fullscreen"
+                        allowfullscreen>
+                    </iframe>
+                ` : `
+                    <div class="video-placeholder">
+                        <div class="youtube-play-icon">
+                            <svg viewBox="0 0 68 48"
+                                 width="54" height="38"
+                                 aria-hidden="true">
+                                <rect width="68" height="48"
+                                      rx="11" fill="#FF0000"/>
+                                <path d="M27 13 L45 24 L27 35 Z"
+                                      fill="#FFFFFF"/>
+                            </svg>
+                        </div>
+
+                        <span>
+                            ${t(
+                                'Videos coming soon',
+                                'Videos próximamente'
+                            )}
+                        </span>
+                    </div>
+                `}
+            </div>
+        </div>
+    `;
+}
+
+function programVideos(i) {
+    if (i === 0) {
+        return youtubePlayer(
+            youtubePlaylists.conversationalSpanish,
+            "Learn Spanish",
+            "Videos in English"
+        );
+    }
+
+    if (i === 1) {
+        return youtubePlayer(
+            youtubePlaylists.conversationalEnglish,
+            "Aprende Inglés",
+            "Videos en español"
+        );
+    }
+
+    if (i === 2) {
+        return L === "en"
+            ? youtubePlayer(
+                youtubePlaylists.financeEnglish,
+                "Financial Education",
+                "Videos in English"
+            )
+            : youtubePlayer(
+                youtubePlaylists.financeSpanish,
+                "Educación Financiera",
+                "Videos en español"
+            );
+    }
+
+    return "";
+}
+
 function render() {
     document.documentElement.lang = L;
 
@@ -947,7 +1033,9 @@ function render() {
                         <h3>${n[i]}</h3>
 
                         <p>${p}</p>
-
+                        
+                        ${programVideos(i)}
+                        
                         <button data-course="${i}">
                             ${t('Enroll · $20', 'Inscríbete · $20')} →
                         </button>
@@ -1033,7 +1121,7 @@ function render() {
                 )}
 
                 <br>
-                Securities Industry Essentials (SIE)
+                Securities Industry Essentials - FINRA
                 <br>
                 Series 65 — Uniform Investment Adviser Law Examination
             </div>
