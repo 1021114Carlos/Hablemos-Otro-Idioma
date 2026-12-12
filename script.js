@@ -1292,9 +1292,25 @@ function render() {
 
                     <button
                         class="light"
-                        data-a="Substack"
+                        data-a="substack"
                         aria-label="Substack"
-                    >▤</button>
+                        title="Substack"
+                        style="background:#FF6719;color:#FFFFFF;"
+                    >
+                        <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="20"
+                            height="20"
+                            viewBox="0 0 24 24"
+                            fill="currentColor"
+                            style="vertical-align:middle;"
+                            aria-hidden="true"
+                        >
+                            <path d="M2 3h20v2H2z
+                                     M2 7h20v2H2z
+                                     M2 11h20v12l-10-6-10 6z"/>
+                        </svg>
+                    </button>
                 </div>
             </div>
 
