@@ -191,8 +191,6 @@ const btn = (a, label, cls = 'light') =>
 /* CONFETTI */
 
 
-/* CONFETTI */
-
 function celebrate() {
 
     const box = r.querySelector('#celebration');
@@ -1236,6 +1234,13 @@ function render() {
 
             <div class="panel"
                 style="line-height:1.9;border-left:5px solid #008b45">
+
+                 ${t(
+                    'English–Spanish Interpreting — American Immigration Council',
+                    'Interpretación inglés–español — American Immigration Council'
+                  )}
+        
+                <br>
 
                 ${t(
                     'Bachelor of Science in Mathematics',
