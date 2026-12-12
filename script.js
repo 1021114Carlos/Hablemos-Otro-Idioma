@@ -1234,32 +1234,35 @@ function render() {
 
             <div class="panel"
                 style="line-height:1.9;border-left:5px solid #008b45">
-
-                 ${t(
+            
+                ${t(
                     'English–Spanish Interpreting — American Immigration Council',
                     'Interpretación inglés–español — American Immigration Council'
-                  )}
-        
+                )}
+            
                 <br>
-
+            
                 ${t(
                     'Bachelor of Science in Mathematics',
                     'Licenciatura en Matemáticas'
                 )}
-
+            
                 <br>
-
+            
                 ${t(
                     'Data Science Certificate',
                     'Certificado en Ciencia de Datos'
                 )}
-
+            
                 <br>
+            
                 Securities Industry Essentials - FINRA
+            
                 <br>
+            
                 Series 65 — Uniform Investment Adviser Law Examination
+            
             </div>
-
             <p class="muted">
                 ${t(
                     'Financial education only. No personalized investment advice.',
@@ -1283,13 +1286,13 @@ function render() {
                 <div class="row">
                     <button
                         class="light"
-                        data-a="social"
+                        data-a="LinkedIn"
                         aria-label="LinkedIn"
                     >in</button>
 
                     <button
                         class="light"
-                        data-a="social"
+                        data-a="Substack"
                         aria-label="Substack"
                     >▤</button>
                 </div>
@@ -1631,10 +1634,23 @@ r.addEventListener('click', e => {
         step = 'manage';
     }
 
-    if (a === 'social') {
-        alert(t('Profile link pending.', 'Enlace pendiente.'));
+        if (a === 'linkedin') {
+        window.open(
+            'https://www.linkedin.com/in/jcarlos-diaznm',
+            '_blank',
+            'noopener,noreferrer'
+        );
         return;
-    }
+        }
+        
+        if (a === 'substack') {
+            window.open(
+                'https://substack.com/@carlosdiazhn',
+                '_blank',
+                'noopener,noreferrer'
+            );
+            return;
+        }
 
     if (a === 'feedback') {
         feedback = !feedback;
