@@ -7,8 +7,7 @@ let L = 'en',
     subject = 'all',
     day = 0,
     week = 1,
-    zone = Intl.DateTimeFormat().resolvedOptions().timeZone
-        || 'America/Denver',
+    zone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Denver',
     step = 'calendar',
     sel = null,
     records = [],
@@ -69,7 +68,6 @@ function date(d, w = week) {
 
 function instant(h, d, w) {
     let n = date(d, w);
-
     let [a, b] = h.split(':').map(Number);
 
     let target = Date.UTC(
@@ -188,8 +186,10 @@ const btn = (a, label, cls = 'light') =>
         ${label}
     </button>`;
 
-/* CONFETTI */
 
+/* ========================================
+   CONFETTI
+======================================== */
 
 function celebrate() {
 
@@ -321,8 +321,6 @@ function celebrate() {
 
                 } else {
 
-                    /* Animation fallback */
-
                     const startTime = performance.now() + delay;
 
                     function animateParticle(now) {
@@ -349,11 +347,8 @@ function celebrate() {
                             const phase = progress / 0.35;
 
                             px = x + dx * 0.55 * phase;
-
                             py = y - rise * phase;
-
                             rotation = spin * 0.4 * phase;
-
                             opacity = 1;
 
                         } else {
@@ -375,7 +370,6 @@ function celebrate() {
                             );
 
                             opacity = 1 - phase;
-
                         }
 
                         p.style.transform =
@@ -386,30 +380,28 @@ function celebrate() {
                         if (progress < 1) {
                             requestAnimationFrame(animateParticle);
                         }
-
                     }
 
                     requestAnimationFrame(animateParticle);
-
                 }
-
             }
 
             setTimeout(() => {
-
                 layer.remove();
-
             }, 4600);
 
         });
 
     });
-
 }
 
-/* WEEKLY CALENDAR */
+
+/* ========================================
+   WEEKLY CALENDAR
+======================================== */
 
 function calendar() {
+
     const zones = [...new Set([
         zone,
         'America/Denver',
@@ -493,6 +485,7 @@ function calendar() {
 
             return `
                 <div class="week-cell">
+
                     <button
                         class="slot ${availability} ${selected}"
                         data-slot="${i}"
@@ -511,6 +504,7 @@ function calendar() {
                                 }</small>`
                                 : ''
                         }
+
                     </button>
 
                     ${
@@ -530,8 +524,10 @@ function calendar() {
                         `
                         : ''
                     }
+
                 </div>
             `;
+
         }).join('')
     ).join('');
 
@@ -543,6 +539,7 @@ function calendar() {
             </label>
 
             <select id="private-subject">
+
                 <option value="all"
                     ${sel.s === null ? 'selected' : ''}>
                     ${t('Choose a subject', 'Elige una materia')}
@@ -554,6 +551,7 @@ function calendar() {
                         ${n}
                     </option>
                 `).join('')}
+
             </select>
         `
         : '';
@@ -567,7 +565,9 @@ function calendar() {
                 : t('ENROLLMENT', 'INSCRIPCIÓN')}
         </div>
 
-        <label>${t('Your time zone', 'Tu zona horaria')}</label>
+        <label>
+            ${t('Your time zone', 'Tu zona horaria')}
+        </label>
 
         <select id="zone">
             ${zones.map(z => `
@@ -597,6 +597,7 @@ function calendar() {
             </b>
 
             ${btn('next', '›')}
+
         </div>
 
         <div class="week-scroll">
@@ -618,6 +619,7 @@ function calendar() {
 
         ${wait ? `
             <div class="notice">
+
                 <b>${summary(wait)}</b>
 
                 <p>
@@ -626,9 +628,11 @@ function calendar() {
                         'Ingresa tu correo electrónico para recibir una notificación si se libera un cupo en esta sesión.'
                     )}
                 </p>
+
             </div>
 
             <label>Email</label>
+
             <input id="waitemail" type="email">
 
             ${btn(
@@ -636,6 +640,7 @@ function calendar() {
                 t('Request notification', 'Solicitar aviso'),
                 'light full'
             )}
+
         ` : ''}
 
         <button
@@ -651,9 +656,13 @@ function calendar() {
     `;
 }
 
-/* ENROLLMENT AND PAYMENT */
+
+/* ========================================
+   ENROLLMENT AND PAYMENT
+======================================== */
 
 function checkout() {
+
     return `
         ${btn('back', t('← Calendar', '← Calendario'))}
 
@@ -680,7 +689,9 @@ function checkout() {
             placeholder="student@example.com"
         >
 
-        <label>${t('Payment method', 'Método de pago')}</label>
+        <label>
+            ${t('Payment method', 'Método de pago')}
+        </label>
 
         <div class="tabs">
             ${[
@@ -710,25 +721,33 @@ function checkout() {
         </div>
 
         <div class="notice">
-            <b>${t('Cancellation policy', 'Política de cancelación')}</b>
+
+            <b>
+                ${t('Cancellation policy', 'Política de cancelación')}
+            </b>
+
             <br>
 
             ${t(
                 'Cancel more than 24 hours before class for a full refund. Cancellations within 24 hours incur a 50% fee.',
                 'Cancela con más de 24 horas de anticipación para un reembolso completo. Dentro de las 24 horas se aplica un cargo del 50%.'
             )}
+
         </div>
 
         <label>
+
             <input
                 type="checkbox"
                 id="policy-agree"
                 ${agree ? 'checked' : ''}
             >
+
             ${t(
                 'I accept the cancellation policy.',
                 'Acepto la política de cancelación.'
             )}
+
         </label>
 
         <div class="row">
@@ -736,7 +755,10 @@ function checkout() {
             <strong class="total">$${sel.price}.00</strong>
         </div>
 
-        <div class="error" id="checkout-error" role="alert"></div>
+        <div class="error"
+            id="checkout-error"
+            role="alert">
+        </div>
 
         <button
             type="button"
@@ -758,10 +780,15 @@ function checkout() {
     `;
 }
 
-/* BOOKING MANAGEMENT */
+
+/* ========================================
+   BOOKING MANAGEMENT
+======================================== */
 
 function bookingView() {
+
     switch (step) {
+
         case 'calendar':
             return calendar();
 
@@ -771,6 +798,7 @@ function bookingView() {
         case 'confirmed':
             return `
                 <div class="success" id="celebration">
+
                     <div class="tick">✓</div>
 
                     <h2 class="green"
@@ -786,6 +814,7 @@ function bookingView() {
                     </p>
 
                     <strong>${summary(booking)}</strong>
+
                 </div>
 
                 <div class="notice">
@@ -811,12 +840,16 @@ function bookingView() {
 
         case 'manage':
             return `
-                <h2>${t('My bookings', 'Mis reservas')}</h2>
+                <h2>
+                    ${t('My bookings', 'Mis reservas')}
+                </h2>
 
                 ${records.length
                     ? records.map((b, i) => `
                         <div class="notice">
+
                             <b>${summary(b)}</b>
+
                             <br>
 
                             $${b.price}.00 · ${
@@ -828,6 +861,7 @@ function bookingView() {
                             ${b.status === 'confirmed'
                                 ? `
                                     <div class="tabs">
+
                                         <button data-move="${i}">
                                             ${t('Reschedule', 'Reprogramar')}
                                         </button>
@@ -838,6 +872,7 @@ function bookingView() {
                                         >
                                             ${t('Cancel', 'Cancelar')}
                                         </button>
+
                                     </div>
                                 `
                                 : `
@@ -845,6 +880,7 @@ function bookingView() {
                                     ${t('Refund', 'Reembolso')}:
                                     $${b.refund.toFixed(2)}
                                 `}
+
                         </div>
                     `).join('')
                     : `
@@ -900,6 +936,7 @@ function bookingView() {
         case 'moved':
             return `
                 <div class="success">
+
                     <div class="tick">✓</div>
 
                     <h2>
@@ -910,6 +947,7 @@ function bookingView() {
                     </h2>
 
                     <p>${summary(booking)}</p>
+
                 </div>
 
                 ${btn(
@@ -928,14 +966,17 @@ function bookingView() {
                 <p>${summary(booking)}</p>
 
                 <div class="notice">
+
                     ${t('Cancellation fee', 'Cargo por cancelación')}:
                     $${booking.fee.toFixed(2)}
+
                     <br>
 
                     <strong>
                         ${t('Refund', 'Reembolso')}:
                         $${(booking.price - booking.fee).toFixed(2)}
                     </strong>
+
                 </div>
 
                 ${btn(
@@ -953,9 +994,10 @@ function bookingView() {
     }
 }
 
-/* COMPLETE WEBSITE */
 
-/* YOUTUBE PLAYLIST CONFIGURATION */
+/* ========================================
+   YOUTUBE PLAYLIST CONFIGURATION
+======================================== */
 
 const youtubePlaylists = {
     conversationalSpanish: "",
@@ -965,15 +1007,24 @@ const youtubePlaylists = {
 };
 
 function youtubePlayer(playlistId, title, language) {
+
     const validId = /^[A-Za-z0-9_-]+$/.test(playlistId);
 
     return `
         <div class="program-video">
-            <div class="video-title">${title}</div>
-            <div class="video-language">${language}</div>
+
+            <div class="video-title">
+                ${title}
+            </div>
+
+            <div class="video-language">
+                ${language}
+            </div>
 
             <div class="video-frame">
+
                 ${validId ? `
+
                     <iframe
                         src="https://www.youtube-nocookie.com/embed/videoseries?list=${playlistId}"
                         title="${title}"
@@ -981,17 +1032,33 @@ function youtubePlayer(playlistId, title, language) {
                         allow="encrypted-media; picture-in-picture; fullscreen"
                         allowfullscreen>
                     </iframe>
+
                 ` : `
+
                     <div class="video-placeholder">
+
                         <div class="youtube-play-icon">
-                            <svg viewBox="0 0 68 48"
-                                 width="54" height="38"
-                                 aria-hidden="true">
-                                <rect width="68" height="48"
-                                      rx="11" fill="#FF0000"/>
-                                <path d="M27 13 L45 24 L27 35 Z"
-                                      fill="#FFFFFF"/>
+
+                            <svg
+                                viewBox="0 0 68 48"
+                                width="54"
+                                height="38"
+                                aria-hidden="true"
+                            >
+                                <rect
+                                    width="68"
+                                    height="48"
+                                    rx="11"
+                                    fill="#FF0000"
+                                />
+
+                                <path
+                                    d="M27 13 L45 24 L27 35 Z"
+                                    fill="#FFFFFF"
+                                />
+
                             </svg>
+
                         </div>
 
                         <span>
@@ -1000,14 +1067,19 @@ function youtubePlayer(playlistId, title, language) {
                                 'Videos próximamente'
                             )}
                         </span>
+
                     </div>
+
                 `}
+
             </div>
+
         </div>
     `;
 }
 
 function programVideos(i) {
+
     if (i === 0) {
         return youtubePlayer(
             youtubePlaylists.conversationalSpanish,
@@ -1041,12 +1113,19 @@ function programVideos(i) {
     return "";
 }
 
+
+/* ========================================
+   COMPLETE WEBSITE
+======================================== */
+
 function render() {
+
     document.documentElement.lang = L;
 
     const n = names();
 
     const descriptions = [
+
         t(
             'Designed for non-Spanish speakers who want to improve their comprehension, communication and conversational skills in Spanish.',
             'Diseñado para personas que no hablan español y desean mejorar su comprensión, comunicación y habilidades conversacionales en español.'
@@ -1061,10 +1140,13 @@ function render() {
             'Learn how saving, investing, retirement planning and personal financial strategies work. Develop the knowledge to make informed financial decisions.<br><br>Available in English and Spanish.',
             'Aprende cómo funcionan el ahorro, las inversiones, la planificación para la jubilación y las estrategias financieras personales. Desarrolla los conocimientos necesarios para tomar decisiones financieras informadas.<br><br>Disponible en inglés y español.'
         )
+
     ];
 
     r.innerHTML = `
+
         <header>
+
             <div class="logo">
                 Hablemos
                 <span class="green">Otro Idioma</span>
@@ -1072,6 +1154,7 @@ function render() {
             </div>
 
             <div class="row">
+
                 ${btn('lang', L === 'en' ? 'ES' : 'EN')}
 
                 ${btn(
@@ -1084,11 +1167,16 @@ function render() {
                     t('Enroll now', 'Inscríbete'),
                     'yellow'
                 )}
+
             </div>
+
         </header>
 
+
         <div class="hero">
+
             <div>
+
                 <div class="eyebrow">
                     ${t('LIVE ONLINE CLASSES', 'CLASES EN VIVO')}
                 </div>
@@ -1113,6 +1201,7 @@ function render() {
                         + ' →',
                     'yellow'
                 )}
+
             </div>
 
             <div class="art">
@@ -1120,9 +1209,12 @@ function render() {
                 <div class="bubble english">Let's talk.</div>
                 <div class="bubble finance">↗ Money & life.</div>
             </div>
+
         </div>
 
+
         <div class="metrics">
+
             <div>
                 <b>5:1</b>
                 <small>${t('Small groups', 'Grupos pequeños')}</small>
@@ -1137,9 +1229,12 @@ function render() {
                 <b>$20</b>
                 <small>${t('Per person', 'Por persona')}</small>
             </div>
+
         </div>
 
+
         <div class="section">
+
             <h2>
                 ${t(
                     'What would you like to learn?',
@@ -1148,7 +1243,9 @@ function render() {
             </h2>
 
             <div class="cards">
+
                 ${descriptions.map((p, i) => `
+
                     <div class="course ${
                         ['spanish', 'english', 'finance'][i]
                     }">
@@ -1160,14 +1257,17 @@ function render() {
                         <h3>${n[i]}</h3>
 
                         <p>${p}</p>
-                        
+
                         ${programVideos(i)}
-                        
+
                         <button data-course="${i}">
                             ${t('Enroll · $20', 'Inscríbete · $20')} →
                         </button>
+
                     </div>
+
                 `).join('')}
+
             </div>
 
             <p class="muted">
@@ -1176,11 +1276,16 @@ function render() {
                     'Nuestra meta: ayudarte a desarrollar mayor confianza en tu segundo idioma mediante la práctica conversacional.'
                 )}
             </p>
+
         </div>
 
+
         <div class="section private-section">
+
             <div class="panel row">
+
                 <div>
+
                     <div class="eyebrow" style="color:#ffdb32">
                         ${t('ONE-ON-ONE', 'CLASES INDIVIDUALES')}
                     </div>
@@ -1195,6 +1300,7 @@ function render() {
                             'Viernes y sábado · $40/hora'
                         )}
                     </p>
+
                 </div>
 
                 ${btn(
@@ -1203,10 +1309,14 @@ function render() {
                         + ' →',
                     'yellow'
                 )}
+
             </div>
+
         </div>
 
+
         <div class="section booking" id="book">
+
             <h2>
                 ${t('Find your next class', 'Encuentra tu próxima clase')}
             </h2>
@@ -1214,9 +1324,12 @@ function render() {
             <div class="panel">
                 ${bookingView()}
             </div>
+
         </div>
 
+
         <div class="section">
+
             <div class="eyebrow green">
                 ${t('MEET YOUR INSTRUCTOR', 'CONOCE A TU INSTRUCTOR')}
             </div>
@@ -1234,85 +1347,137 @@ function render() {
 
             <div class="panel"
                 style="line-height:1.9;border-left:5px solid #008b45">
-            
+
                 ${t(
                     'English–Spanish Interpreting — Immigration Justice Campaign',
                     'Interpretación inglés–español — Immigration Justice Campaign'
                 )}
-            
+
                 <br>
-            
+
                 ${t(
                     'Bachelor of Science in Mathematics',
                     'Licenciatura en Matemáticas'
                 )}
-            
+
                 <br>
-            
+
                 ${t(
                     'Data Science Certificate',
                     'Certificado en Ciencia de Datos'
                 )}
-            
+
                 <br>
-            
+
                 Securities Industry Essentials - FINRA
-            
+
                 <br>
-            
+
                 Series 65 — Uniform Investment Adviser Law Examination
-            
+
             </div>
+
             <p class="muted">
                 ${t(
                     'Financial education only. No personalized investment advice.',
                     'Solo educación financiera. No se ofrece asesoría personalizada de inversión.'
                 )}
             </p>
+
         </div>
 
+
         <footer>
+
             <div class="row">
+
                 <div>
+
                     <strong style="font-size:19px">
                         Hablemos Otro Idioma LLC
                     </strong>
 
                     <p>
-                        ${t('Learn without borders.', 'Aprende sin fronteras.')}
+                        ${t(
+                            'Learn without borders.',
+                            'Aprende sin fronteras.'
+                        )}
                     </p>
+
                 </div>
 
-                <div class="row">
-                    <button
-                        class="light"
-                        data-a="LinkedIn"
-                        aria-label="LinkedIn"
-                    >in</button>
 
-                    <button
-                        class="light"
-                        data-a="substack"
-                        aria-label="Substack"
-                        title="Substack"
-                        style="background:#FF6719;color:#FFFFFF;"
+                <!-- SOCIAL MEDIA LINKS -->
+
+                <div class="row social-links">
+
+                    <!-- LINKEDIN -->
+
+                    <a
+                        class="social-icon linkedin-icon"
+                        href="https://www.linkedin.com/in/jcarlos-diaznm"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label="LinkedIn"
+                        title="LinkedIn"
                     >
+
                         <svg
                             xmlns="http://www.w3.org/2000/svg"
-                            width="20"
-                            height="20"
+                            width="24"
+                            height="24"
                             viewBox="0 0 24 24"
                             fill="currentColor"
-                            style="vertical-align:middle;"
                             aria-hidden="true"
                         >
+
+                            <path d="M5.3 7.9a2.2 2.2 0 1 0 0-4.4
+                                     2.2 2.2 0 0 0 0 4.4z
+                                     M3.5 9.5h3.6V21H3.5z
+                                     M9.5 9.5H13v1.6h.1
+                                     c.5-.9 1.7-1.9 3.5-1.9
+                                     3.8 0 4.4 2.5 4.4 5.7
+                                     V21h-3.6v-5.5
+                                     c0-1.3 0-3-1.8-3
+                                     s-2.1 1.4-2.1 2.9V21h-4z"/>
+
+                        </svg>
+
+                    </a>
+
+
+                    <!-- SUBSTACK -->
+
+                    <a
+                        class="social-icon substack-icon"
+                        href="https://substack.com/@carlosdiazhn"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label="Substack"
+                        title="Substack"
+                    >
+
+                        <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="24"
+                            height="24"
+                            viewBox="0 0 24 24"
+                            fill="currentColor"
+                            aria-hidden="true"
+                        >
+
                             <path d="M2 3h20v2H2z
                                      M2 7h20v2H2z
                                      M2 11h20v12l-10-6-10 6z"/>
+
                         </svg>
-                    </button>
+
+                    </a>
+
                 </div>
+
             </div>
+
 
             <button
                 style="background:transparent;
@@ -1325,7 +1490,9 @@ function render() {
             </button>
 
             ${feedback ? `
+
                 <div class="panel">
+
                     <label>
                         ${t('Your feedback', 'Tus comentarios')}
                     </label>
@@ -1337,70 +1504,97 @@ function render() {
                         t('Preview submission', 'Simular envío'),
                         'yellow full'
                     )}
+
                 </div>
+
             ` : ''}
 
             <p style="font-size:12px">
                 © Hablemos Otro Idioma LLC
             </p>
+
         </footer>
 
+
         <div class="sticky">
+
             ${btn(
                 'enroll',
                 t('Enroll now', 'Inscríbete ahora') + ' →',
                 'yellow'
             )}
+
         </div>
+
     `;
 
     if (step === 'checkout') {
+
         r.querySelector('#student-name').value = name;
+
         r.querySelector('#student-email').value = email;
 
         r.querySelector('#confirm-enrollment').onclick = e => {
+
             e.stopPropagation();
+
             confirmEnrollment();
+
         };
     }
 }
 
-/* FORM VALIDATION */
+
+/* ========================================
+   FORM VALIDATION
+======================================== */
 
 function saveFields() {
+
     if (step === 'checkout') {
+
         name = r.querySelector('#student-name').value;
+
         email = r.querySelector('#student-email').value;
+
         agree = r.querySelector('#policy-agree').checked;
+
     }
 }
 
 function confirmEnrollment() {
+
     saveFields();
 
     const err = r.querySelector('#checkout-error');
 
     if (!name.trim()) {
+
         err.textContent = t(
             'Please enter your name.',
             'Introduce tu nombre.'
         );
+
         return;
     }
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+
         err.textContent = t(
             'Please enter a valid email address.',
             'Introduce un correo válido.'
         );
+
         return;
     }
 
     if (!agree) {
+
         err.textContent = t(
             'Please accept the cancellation policy.',
             'Acepta la política de cancelación.'
         );
+
         return;
     }
 
@@ -1410,10 +1604,12 @@ function confirmEnrollment() {
             >= (sel.mode === 'group' ? 5 : 1)
         || instant(sel.h, sel.d, sel.w) < Date.now()
     ) {
+
         err.textContent = t(
             'Please select an available session.',
             'Selecciona una sesión disponible.'
         );
+
         return;
     }
 
@@ -1428,14 +1624,19 @@ function confirmEnrollment() {
     step = 'confirmed';
 
     render();
+
     celebrate();
 }
 
-/* EVENT HANDLERS */
+
+/* ========================================
+   EVENT HANDLERS
+======================================== */
 
 r.addEventListener('change', e => {
 
     if (e.target.id === 'private-subject' && sel) {
+
         sel.s = e.target.value === 'all'
             ? null
             : +e.target.value;
@@ -1444,6 +1645,7 @@ r.addEventListener('change', e => {
     }
 
     if (e.target.id === 'subject') {
+
         subject = e.target.value;
         sel = null;
         msg = '';
@@ -1453,11 +1655,13 @@ r.addEventListener('change', e => {
     }
 
     if (e.target.id === 'zone') {
+
         zone = e.target.value;
 
         render();
     }
 });
+
 
 r.addEventListener('click', e => {
 
@@ -1471,39 +1675,53 @@ r.addEventListener('click', e => {
     saveFields();
 
     if (d.course !== undefined) {
+
         start(d.course);
+
         return;
     }
 
     if (a === 'enroll') {
+
         start();
+
         return;
     }
 
     if (a === 'private') {
+
         start('all', 'private');
+
         return;
     }
 
     if (d.mode) {
+
         start(subject, d.mode);
+
         return;
     }
 
     if (a === 'lang') {
+
         L = L === 'en' ? 'es' : 'en';
     }
 
     if (a === 'manage') {
+
         step = 'manage';
+
         moving = false;
 
         render();
+
         jump();
+
         return;
     }
 
     if (d.day !== undefined) {
+
         day = +d.day;
         sel = null;
         msg = '';
@@ -1511,6 +1729,7 @@ r.addEventListener('click', e => {
     }
 
     if (a === 'prev' || a === 'next') {
+
         week = Math.max(
             0,
             week + (a === 'next' ? 1 : -1)
@@ -1522,6 +1741,7 @@ r.addEventListener('click', e => {
     }
 
     if (d.slot !== undefined) {
+
         let i = +d.slot;
 
         day = +d.date;
@@ -1542,11 +1762,14 @@ r.addEventListener('click', e => {
         };
 
         msg = '';
+
         wait = null;
     }
 
     if (d.wait !== undefined) {
+
         let i = +d.wait;
+
         let dd = +d.date;
 
         wait = {
@@ -1562,16 +1785,20 @@ r.addEventListener('click', e => {
     }
 
     if (a === 'sendwait') {
+
         let f = r.querySelector('#waitemail');
 
         if (f.value && f.checkValidity()) {
+
             wait = null;
 
             msg = t(
                 'Notification request simulated for this session. No email was sent.',
                 'Solicitud de aviso simulada para esta sesión. No se envió correo.'
             );
+
         } else {
+
             msg = t(
                 'Enter a valid email.',
                 'Introduce un correo válido.'
@@ -1580,30 +1807,42 @@ r.addEventListener('click', e => {
     }
 
     if (a === 'continue' && sel && sel.s !== null) {
+
         step = moving ? 'move' : 'checkout';
+
         agree = false;
+
         msg = '';
     }
 
     if (a === 'back') {
+
         step = 'calendar';
     }
 
     if (d.pay) {
+
         method = d.pay;
     }
 
     if (d.move !== undefined) {
+
         booking = records[+d.move];
 
         mode = booking.mode;
+
         subject = String(booking.s);
+
         day = booking.d;
+
         week = booking.w;
 
         sel = null;
+
         moving = true;
+
         step = 'calendar';
+
         msg = '';
     }
 
@@ -1614,7 +1853,9 @@ r.addEventListener('click', e => {
                 >= (mode === 'group' ? 5 : 1)
             || instant(sel.h, sel.d, sel.w) < Date.now()
         ) {
+
             step = 'calendar';
+
             sel = null;
 
             msg = t(
@@ -1623,14 +1864,17 @@ r.addEventListener('click', e => {
             );
 
         } else {
+
             Object.assign(booking, sel);
 
             moving = false;
+
             step = 'moved';
         }
     }
 
     if (d.cancel !== undefined) {
+
         booking = records[+d.cancel];
 
         booking.fee =
@@ -1643,6 +1887,7 @@ r.addEventListener('click', e => {
     }
 
     if (a === 'confirmcancel') {
+
         booking.status = 'cancelled';
 
         booking.refund = booking.price - booking.fee;
@@ -1650,32 +1895,19 @@ r.addEventListener('click', e => {
         step = 'manage';
     }
 
-        if (a === 'linkedin') {
-        window.open(
-            'https://www.linkedin.com/in/jcarlos-diaznm',
-            '_blank',
-            'noopener,noreferrer'
-        );
-        return;
-        }
-        
-        if (a === 'substack') {
-            window.open(
-                'https://substack.com/@carlosdiazhn',
-                '_blank',
-                'noopener,noreferrer'
-            );
-            return;
-        }
-
     if (a === 'feedback') {
+
         feedback = !feedback;
     }
 
     if (a === 'sendfeedback') {
+
         feedback = false;
 
-        alert(t('Feedback simulated.', 'Comentarios simulados.'));
+        alert(t(
+            'Feedback simulated.',
+            'Comentarios simulados.'
+        ));
     }
 
     render();
@@ -1685,10 +1917,15 @@ r.addEventListener('click', e => {
         'confirmmove',
         'confirmcancel'
     ].includes(a)) {
+
         jump();
     }
+
 });
 
-/* INITIALIZE WEBSITE */
+
+/* ========================================
+   INITIALIZE WEBSITE
+======================================== */
 
 start('all', 'group', false);
