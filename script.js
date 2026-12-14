@@ -1236,8 +1236,8 @@ function render() {
                 style="line-height:1.9;border-left:5px solid #008b45">
             
                 ${t(
-                    'English–Spanish Interpreting — American Immigration Council',
-                    'Interpretación inglés–español — American Immigration Council'
+                    'English–Spanish Interpreting — Immigration Justice Campaign',
+                    'Interpretación inglés–español — Immigration Justice Campaign'
                 )}
             
                 <br>
