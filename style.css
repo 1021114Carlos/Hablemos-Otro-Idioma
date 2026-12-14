@@ -721,4 +721,56 @@ html, body {
         font-size: 12px;
     }
 }
+    
+/* SOCIAL MEDIA ICONS */
+
+#hoi10 .social-links {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+#hoi10 .social-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    border: none;
+    border-radius: 8px;
+    box-sizing: border-box;
+    color: #FFFFFF;
+    text-decoration: none;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+}
+
+#hoi10 .linkedin-icon {
+    background: #0A66C2;
+}
+
+#hoi10 .substack-icon {
+    background: #FF6719;
+}
+
+#hoi10 .social-icon svg {
+    display: block;
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+}
+
+#hoi10 .social-icon:hover {
+    opacity: 0.85;
+}
+
+#hoi10 .social-icon:focus-visible {
+    outline: 2px solid #FFFFFF;
+    outline-offset: 3px;
+}
+
 }
