@@ -1,126 +1,166 @@
 
 /* ========================================
-   HABLEMOS OTRO IDIOMA LLC
-   UPDATED ANIMATION SYSTEM
+   WEBSITE ANIMATION ENGINE
 ======================================== */
 
+const revealedPrograms = new Set();
+
+let revealedCalendar = '';
+
+let observer;
+
+const motion = window.matchMedia(
+    '(prefers-reduced-motion: reduce)'
+);
+
+function initializeVisualAnimations() {
+
+    observer?.disconnect();
+
+    const programs = [
+        ...r.querySelectorAll(
+            '#program-heading, #program-section .course'
+        )
+    ];
+
+    const grid = r.querySelector('#book .week-grid');
+
+    if (!grid) {
+        revealedCalendar = '';
+    }
+
+    if (
+        motion.matches ||
+        !('IntersectionObserver' in window)
+    ) {
+        return;
+    }
+
+    observer = new IntersectionObserver(entries => {
+
+        for (const entry of entries) {
+
+            if (
+                !entry.isIntersecting ||
+                !entry.target.isConnected
+            ) {
+                continue;
+            }
+
+            const el = entry.target;
+
+            el.classList.remove('motion-pending');
+
+            el.classList.add('motion-running');
+
+            if (el.dataset.motionKey === 'calendar') {
+
+                revealedCalendar =
+                    el.dataset.motionSignature;
+
+            } else {
+
+                revealedPrograms.add(
+                    el.dataset.motionKey
+                );
+            }
+
+            observer.unobserve(el);
+        }
+
+    }, {
+        threshold: 0,
+        rootMargin: '0px 0px -40px 0px'
+    });
+
+    /* PROGRAM HEADING AND CARDS */
+
+    programs.forEach((el, i) => {
+
+        const id = 'program-' + i;
+
+        if (revealedPrograms.has(id)) {
+            return;
+        }
+
+        el.dataset.motionKey = id;
+
+        el.style.setProperty(
+            '--motion-delay',
+            `${i * 120}ms`
+        );
+
+        el.classList.add('motion-pending');
+
+        observer.observe(el);
+    });
+
+    /* RUBIK'S CUBE CALENDAR */
+
+    if (grid) {
+
+        const signature = [
+            week,
+            zone,
+            L,
+            moving
+        ].join('|');
+
+        if (signature !== revealedCalendar) {
+
+            grid.dataset.motionKey = 'calendar';
+
+            grid.dataset.motionSignature = signature;
+
+            [...grid.children].forEach((tile, i) => {
+
+                tile.style.setProperty(
+                    '--motion-delay',
+                    `${(i % 7) * 110 + Math.floor(i / 7) * 65}ms`
+                );
+
+            });
+
+            grid.classList.add('motion-pending');
+
+            observer.observe(grid);
+        }
+    }
+}
 
 /* ========================================
-   PROGRAM FADE-IN ANIMATION
+   ACCESSIBILITY
 ======================================== */
 
-@keyframes programFade {
+motion.addEventListener?.('change', () => {
 
-    from {
-        opacity: 0;
-        transform: translateY(28px);
+    if (motion.matches) {
+
+        observer?.disconnect();
+
+        r.querySelectorAll(
+            '.motion-pending, .motion-running'
+        ).forEach(el => {
+
+            el.classList.remove(
+                'motion-pending',
+                'motion-running'
+            );
+
+        });
+
+    } else {
+
+        initializeVisualAnimations();
     }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-#hoi10 #program-heading.motion-pending,
-#hoi10 .course.motion-pending {
-
-    opacity: 0;
-}
-
-#hoi10 #program-heading.motion-running,
-#hoi10 .course.motion-running {
-
-    animation: programFade 1s ease-out backwards;
-
-    animation-delay: var(--motion-delay, 0ms);
-}
-
+});
 
 /* ========================================
-   RUBIK'S CUBE CALENDAR ANIMATION
+   INITIALIZE WEBSITE
 ======================================== */
 
-@keyframes cubeSlide {
-
-    0% {
-
-        opacity: 0;
-
-        transform:
-            translateX(-65px)
-            rotateY(-75deg)
-            scale(.85);
-    }
-
-    70% {
-
-        opacity: 1;
-
-        transform:
-            translateX(3px)
-            rotateY(8deg)
-            scale(1);
-    }
-
-    100% {
-
-        opacity: 1;
-
-        transform:
-            translateX(0)
-            rotateY(0)
-            scale(1);
-    }
-}
-
-#book .week-grid {
-
-    perspective: 1100px;
-}
-
-#book .week-grid > * {
-
-    transform-origin: left center;
-
-    backface-visibility: hidden;
-}
-
-#book .week-grid.motion-pending > * {
-
-    opacity: 0;
-}
-
-#book .week-grid.motion-running > * {
-
-    animation:
-        cubeSlide
-        1.1s
-        cubic-bezier(.22, .61, .36, 1)
-        backwards;
-
-    animation-delay: var(--motion-delay, 0ms);
-}
-
+start('all', 'group', false);
 
 /* ========================================
-   ACCESSIBILITY — REDUCED MOTION
-======================================== */
-
-@media (prefers-reduced-motion: reduce) {
-
-    #hoi10 #program-heading,
-    #hoi10 .course,
-    #book .week-grid > * {
-
-        animation: none !important;
-
-        opacity: 1 !important;
-
-        transform: none !important;
-    }
-}
-
-/* ========================================
-   END OF ANIMATION SYSTEM
+   END OF SCRIPT
 ======================================== */
