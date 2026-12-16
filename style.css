@@ -1267,8 +1267,184 @@ body {
     }
 }
 
+/* ========================================
+   PROGRAM TILES — FADE INTO SOLID VISUALS
+======================================== */
+
+#hoi10 .hoi-course-animation.hoi-scroll-pending {
+    opacity: 0.08 !important;
+    transform: translateY(35px) scale(.97) !important;
+    filter: saturate(.15);
+    animation: none !important;
+}
+
+#hoi10 .hoi-course-animation.hoi-scroll-visible {
+    animation: hoiCourseFade 1.1s
+        cubic-bezier(.22, 1, .36, 1)
+        var(--hoi-delay, 0ms)
+        both !important;
+}
+
+@keyframes hoiCourseFade {
+    0% {
+        opacity: .08;
+        transform: translateY(35px) scale(.97);
+        filter: saturate(.15);
+    }
+
+    45% {
+        opacity: .65;
+        filter: saturate(.65);
+    }
+
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: saturate(1);
+    }
+}
+
+#hoi10 .hoi-course-animation.hoi-scroll-complete {
+    opacity: 1 !important;
+    transform: none;
+    filter: none;
+}
+
 
 /* ========================================
-   END OF COMPLETE STYLESHEET
-   HABLEMOS OTRO IDIOMA LLC
+   CALENDAR — UNROLL LIKE A MAT
 ======================================== */
+
+#hoi10 #book .hoi-calendar-animation {
+    position: relative;
+    isolation: isolate;
+}
+
+#hoi10 #book .hoi-calendar-animation.hoi-scroll-pending {
+    clip-path: inset(0 0 100% 0);
+}
+
+#hoi10 #book .hoi-calendar-animation.hoi-scroll-visible {
+    animation: hoiCalendarUnroll 1.9s
+        cubic-bezier(.22, .75, .25, 1)
+        both !important;
+}
+
+@keyframes hoiCalendarUnroll {
+    0% {
+        clip-path: inset(0 0 100% 0);
+    }
+
+    15% {
+        clip-path: inset(0 0 85% 0);
+    }
+
+    45% {
+        clip-path: inset(0 0 48% 0);
+    }
+
+    75% {
+        clip-path: inset(0 0 15% 0);
+    }
+
+    100% {
+        clip-path: inset(0 0 0 0);
+    }
+}
+
+
+/* ========================================
+   ROLLING EDGE AND SHADOW
+======================================== */
+
+#hoi10 #book .hoi-calendar-animation.hoi-scroll-visible::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 24px;
+    z-index: 20;
+    pointer-events: none;
+
+    background: linear-gradient(
+        to bottom,
+        rgba(16, 24, 39, .05),
+        rgba(255, 255, 255, .85) 25%,
+        #dce9df 45%,
+        #8ba997 75%,
+        rgba(16, 24, 39, .35)
+    );
+
+    border-radius: 4px;
+    box-shadow: 0 7px 12px rgba(16, 24, 39, .2);
+
+    animation: hoiRollingEdge 1.9s
+        cubic-bezier(.22, .75, .25, 1)
+        both;
+}
+
+@keyframes hoiRollingEdge {
+    0% {
+        top: -24px;
+        opacity: 1;
+    }
+
+    15% {
+        top: calc(15% - 24px);
+        opacity: 1;
+    }
+
+    45% {
+        top: calc(52% - 24px);
+        opacity: 1;
+    }
+
+    75% {
+        top: calc(85% - 24px);
+        opacity: 1;
+    }
+
+    100% {
+        top: calc(100% - 24px);
+        opacity: 0;
+    }
+}
+
+
+/* ========================================
+   DISABLE PREVIOUS ANIMATION EFFECTS
+======================================== */
+
+#hoi10 .hoi-course-animation.hoi-program-waiting,
+#hoi10 .hoi-course-animation.hoi-program-entering {
+    visibility: visible !important;
+}
+
+#hoi10 #book .hoi-calendar-animation .week-grid > * {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    visibility: visible !important;
+}
+
+   /*ACCESSIBILITY */
+
+@media (prefers-reduced-motion: reduce) {
+
+    #hoi10 .hoi-course-animation,
+    #hoi10 #book .hoi-calendar-animation {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+        filter: none !important;
+        clip-path: none !important;
+    }
+
+    #hoi10 #book .hoi-calendar-animation::after {
+        display: none !important;
+    }
+}
+
+   /*END OF COMPLETE STYLESHEET
+   HABLEMOS OTRO IDIOMA LLC*/
