@@ -2641,15 +2641,146 @@ if (
     );
 }
 
-
 /* ========================================
-   INITIALIZE COMPLETE WEBSITE
+   SCROLL ANIMATIONS
+   HABLEMOS OTRO IDIOMA LLC
 ======================================== */
+
+(function () {
+    "use strict";
+
+    const revealed = new Set();
+    const observed = new WeakSet();
+
+    const reducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+    );
+
+    if (!("IntersectionObserver" in window)) return;
+
+    const observer = new IntersectionObserver(
+        function (entries) {
+            entries.forEach(function (entry) {
+                if (!entry.isIntersecting) return;
+
+                const element = entry.target;
+
+                revealed.add(element.dataset.hoiAnimation);
+
+                element.classList.remove("hoi-scroll-pending");
+                element.classList.add("hoi-scroll-visible");
+
+                observer.unobserve(element);
+            });
+        },
+        {
+            threshold: 0,
+            rootMargin: "0px 0px -25px 0px"
+        }
+    );
+
+    function register(element, key, delay) {
+        if (!element || observed.has(element)) return;
+
+        observed.add(element);
+
+        element.dataset.hoiAnimation = key;
+
+        element.style.setProperty(
+            "--hoi-delay",
+            delay + "ms"
+        );
+
+        if (reducedMotion.matches || revealed.has(key)) {
+            element.classList.add("hoi-scroll-complete");
+            return;
+        }
+
+        element.classList.add("hoi-scroll-pending");
+
+        observer.observe(element);
+    }
+
+    function initializeAnimations() {
+        const root = document.getElementById("hoi10");
+
+        if (!root) return;
+
+        /* PROGRAM TILES */
+
+        root.querySelectorAll(".cards .course")
+            .forEach(function (card, index) {
+                card.classList.add("hoi-course-animation");
+
+                register(
+                    card,
+                    "course-" + index,
+                    index * 150
+                );
+            });
+
+        /* WEEKLY CALENDAR */
+
+        const calendar = root.querySelector(
+            "#book .week-scroll"
+        );
+
+        if (calendar) {
+            calendar.classList.add(
+                "hoi-calendar-animation"
+            );
+
+            register(calendar, "weekly-calendar", 0);
+        }
+    }
+
+    function startAnimations() {
+        const root = document.getElementById("hoi10");
+
+        if (!root) return;
+
+        initializeAnimations();
+
+        const mutationObserver = new MutationObserver(
+            initializeAnimations
+        );
+
+        mutationObserver.observe(root, {
+            childList: true,
+            subtree: true
+        });
+
+        root.addEventListener("focusin", function (event) {
+            const element = event.target.closest(
+                ".hoi-scroll-pending"
+            );
+
+            if (!element) return;
+
+            revealed.add(element.dataset.hoiAnimation);
+
+            observer.unobserve(element);
+
+            element.classList.remove("hoi-scroll-pending");
+            element.classList.add("hoi-scroll-complete");
+        });
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener(
+            "DOMContentLoaded",
+            startAnimations
+        );
+    } else {
+        startAnimations();
+    }
+})();
+
+   /*INITIALIZE COMPLETE WEBSITE */
+
 
 start('all', 'group', false);
 
+  /* END OF SCRIPT
+   HABLEMOS OTRO IDIOMA LLC */
 
-/* ========================================
-   END OF SCRIPT
-   HABLEMOS OTRO IDIOMA LLC
-======================================== */
