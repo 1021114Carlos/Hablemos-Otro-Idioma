@@ -1,4 +1,3 @@
-
 /* ========================================
    HABLEMOS OTRO IDIOMA LLC
    PROFESSIONAL & PLAYFUL DESIGN
@@ -9,17 +8,20 @@
     --green: #008b45;
     --yellow: #ffdb32;
     --purple: #5425b5;
-    --cream: #f8f9f5;
+    --cream: #e5ebe5;
     --white: #ffffff;
-    --text: #182334;
-    --muted: #526071;
-    --border: #dce3df;
+    --text: #101827;
+    --muted: #3d4d46;
+    --border: #bacbc0;
     --radius: 20px;
     --spacing: clamp(20px, 6vw, 100px);
-    --shadow: 0 8px 30px rgba(16, 24, 39, .06);
+    --shadow: 0 10px 30px rgba(16, 24, 39, .12);
 }
 
-/* BASE */
+
+/* ========================================
+   BASE
+======================================== */
 
 html {
     scroll-behavior: smooth;
@@ -53,7 +55,10 @@ body {
     font: inherit;
 }
 
-/* TYPOGRAPHY */
+
+/* ========================================
+   TYPOGRAPHY
+======================================== */
 
 #hoi10 h1 {
     font-size: clamp(38px, 5.2vw, 76px);
@@ -90,7 +95,10 @@ body {
     font-size: 13px;
 }
 
-/* BUTTONS */
+
+/* ========================================
+   BUTTONS
+======================================== */
 
 #hoi10 button {
     border: 0;
@@ -142,7 +150,10 @@ body {
     color: #65716b;
 }
 
-/* HEADER */
+
+/* ========================================
+   HEADER
+======================================== */
 
 #hoi10 header {
     background: var(--white);
@@ -184,7 +195,10 @@ body {
     color: var(--white);
 }
 
-/* HERO */
+
+/* ========================================
+   HERO
+======================================== */
 
 #hoi10 .hero {
     position: relative;
@@ -193,8 +207,15 @@ body {
     align-items: center;
     gap: clamp(30px, 6vw, 90px);
     padding: 85px var(--spacing);
-    background: #edf4ed;
-    color: var(--navy);
+
+    background: linear-gradient(
+        125deg,
+        #00472b 0%,
+        #006c3b 60%,
+        #008b45 100%
+    );
+
+    color: #ffffff;
 }
 
 #hoi10 .hero > div:first-child {
@@ -204,27 +225,30 @@ body {
 
 #hoi10 .hero .eyebrow {
     display: inline-block;
-    background: #dcebdd;
-    color: #006c36;
+    background: rgba(255, 255, 255, .14);
+    color: #ffffff;
     padding: 7px 13px;
     border-radius: 30px;
 }
 
 #hoi10 .hero p {
     font-size: clamp(16px, 1.5vw, 20px);
-    color: #46594d;
+    color: #e1f2e7;
     max-width: 530px;
     margin: 0 0 30px;
 }
 
 #hoi10 .hero button {
     padding: 16px 26px;
-    background: var(--green);
-    color: white;
+    background: var(--yellow);
+    color: var(--navy);
     border-radius: 12px;
 }
 
-/* PLAYFUL HERO ART */
+
+/* ========================================
+   PLAYFUL HERO ART
+======================================== */
 
 #hoi10 .art {
     position: relative;
@@ -236,7 +260,7 @@ body {
     gap: 18px;
     padding: 35px;
     border-radius: 40px;
-    background: #d8e8d9;
+    background: #005530;
     overflow: hidden;
 }
 
@@ -293,35 +317,41 @@ body {
     transform: rotate(-3deg);
 }
 
-/* METRICS */
+
+/* ========================================
+   METRICS
+======================================== */
 
 #hoi10 .metrics {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     padding: 30px var(--spacing);
-    background: white;
+    background: var(--navy);
     text-align: center;
     border-bottom: 1px solid var(--border);
 }
 
 #hoi10 .metrics > div + div {
-    border-left: 1px solid var(--border);
+    border-left: 1px solid #354359;
 }
 
 #hoi10 .metrics b {
     display: block;
-    color: var(--navy);
+    color: #50ef9b;
     font-size: 32px;
     font-weight: 800;
     letter-spacing: -1px;
 }
 
 #hoi10 .metrics small {
-    color: var(--muted);
+    color: #ffffff;
     font-size: 13px;
 }
 
-/* SECTION LAYOUT */
+
+/* ========================================
+   SECTION LAYOUT
+======================================== */
 
 #hoi10 .section {
     padding: 65px var(--spacing);
@@ -344,7 +374,10 @@ body {
     box-shadow: var(--shadow);
 }
 
-/* PROGRAM CARDS */
+
+/* ========================================
+   PROGRAM CARDS
+======================================== */
 
 #hoi10 .cards {
     display: grid;
@@ -379,17 +412,17 @@ body {
 
 #hoi10 .course.spanish {
     --accent: #967000;
-    --tint: #fff2bd;
+    --tint: #ffdb32;
 }
 
 #hoi10 .course.english {
     --accent: #00743a;
-    --tint: #dff1e4;
+    --tint: #008b45;
 }
 
 #hoi10 .course.finance {
     --accent: #5425b5;
-    --tint: #eee7fc;
+    --tint: #5425b5;
 }
 
 #hoi10 .greeting {
@@ -404,6 +437,15 @@ body {
     font-weight: 800;
     letter-spacing: -1px;
     opacity: 1;
+}
+
+#hoi10 .course.spanish .greeting {
+    color: #000000;
+}
+
+#hoi10 .course.english .greeting,
+#hoi10 .course.finance .greeting {
+    color: #ffffff;
 }
 
 #hoi10 .course h3 {
@@ -436,7 +478,53 @@ body {
     margin-top: 26px;
 }
 
-/* YOUTUBE VIDEOS */
+
+/* ========================================
+   PROGRAM FADE-IN ANIMATION
+======================================== */
+
+@keyframes programFade {
+
+    from {
+        opacity: 0;
+        transform: translateY(28px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+#hoi10 .program-reveal.reveal-pending > h2,
+#hoi10 .program-reveal.reveal-pending .course {
+    opacity: 0;
+}
+
+#hoi10 .program-reveal.reveal-visible > h2 {
+    animation: programFade .8s ease both;
+}
+
+#hoi10 .program-reveal.reveal-visible .course {
+    animation: programFade .9s ease both;
+}
+
+#hoi10 .program-reveal.reveal-visible .course:nth-child(1) {
+    animation-delay: .15s;
+}
+
+#hoi10 .program-reveal.reveal-visible .course:nth-child(2) {
+    animation-delay: .35s;
+}
+
+#hoi10 .program-reveal.reveal-visible .course:nth-child(3) {
+    animation-delay: .55s;
+}
+
+
+/* ========================================
+   YOUTUBE VIDEOS
+======================================== */
 
 #hoi10 .program-video {
     width: 100%;
@@ -494,7 +582,10 @@ body {
     justify-content: center;
 }
 
-/* PRIVATE CLASSES */
+
+/* ========================================
+   PRIVATE CLASSES
+======================================== */
 
 #hoi10 .private-section {
     padding-top: 0;
@@ -517,10 +608,13 @@ body {
     padding: 15px 24px;
 }
 
-/* ENROLLMENT */
+
+/* ========================================
+   ENROLLMENT
+======================================== */
 
 #hoi10 .booking {
-    background: #eaf0eb;
+    background: #b8d2c1;
     scroll-margin-top: 20px;
 }
 
@@ -612,9 +706,10 @@ body {
     display: none;
 }
 
-/* CALENDAR
-   Existing dimensions and availability colors
-*/
+
+/* ========================================
+   CALENDAR AVAILABILITY
+======================================== */
 
 #hoi10 .slot {
     width: 100%;
@@ -648,6 +743,11 @@ body {
     margin-top: 5px;
 }
 
+
+/* ========================================
+   WEEKLY CALENDAR
+======================================== */
+
 #book .week-scroll {
     overflow-x: auto;
     padding: 4px;
@@ -659,6 +759,7 @@ body {
     grid-template-columns: repeat(7, minmax(86px, 1fr));
     gap: 3px;
     min-width: 620px;
+    perspective: 1100px;
 }
 
 #book .week-head,
@@ -710,7 +811,62 @@ body {
     outline-offset: -3px;
 }
 
-/* ENROLLMENT CONFIRMATION */
+
+/* ========================================
+   RUBIK'S CUBE CALENDAR ANIMATION
+======================================== */
+
+@keyframes cubeSlide {
+
+    0% {
+        opacity: 0;
+
+        transform:
+            translateX(-65px)
+            rotateY(-95deg)
+            scale(.85);
+    }
+
+    70% {
+        opacity: 1;
+
+        transform:
+            translateX(3px)
+            rotateY(8deg)
+            scale(1);
+    }
+
+    100% {
+        opacity: 1;
+
+        transform:
+            translateX(0)
+            rotateY(0)
+            scale(1);
+    }
+}
+
+#book .week-grid > * {
+    transform-origin: left center;
+    backface-visibility: hidden;
+}
+
+#book .week-grid.reveal-pending > * {
+    opacity: 0;
+}
+
+#book .week-grid.reveal-visible > * {
+    animation: cubeSlide .7s
+        cubic-bezier(.22, .61, .36, 1)
+        both;
+
+    animation-delay: var(--cube-delay, 0ms);
+}
+
+
+/* ========================================
+   ENROLLMENT CONFIRMATION
+======================================== */
 
 #hoi10 .success {
     position: relative;
@@ -739,7 +895,10 @@ body {
     font-size: 40px;
 }
 
-/* CONFETTI */
+
+/* ========================================
+   CONFETTI
+======================================== */
 
 #hoi10 .confetti {
     position: absolute;
@@ -756,10 +915,13 @@ body {
     pointer-events: none;
 }
 
-/* INSTRUCTOR */
+
+/* ========================================
+   INSTRUCTOR
+======================================== */
 
 #hoi10 #book + .section {
-    background: var(--cream);
+    background: #d5e3d9;
 }
 
 #hoi10 #book + .section > p:not(.muted) {
@@ -780,7 +942,10 @@ body {
     margin-top: 20px;
 }
 
-/* FOOTER */
+
+/* ========================================
+   FOOTER
+======================================== */
 
 #hoi10 footer {
     background: var(--navy);
@@ -796,7 +961,10 @@ body {
     margin: 18px 0;
 }
 
-/* SOCIAL MEDIA ICONS */
+
+/* ========================================
+   SOCIAL MEDIA ICONS
+======================================== */
 
 #hoi10 footer .social-links {
     display: flex;
@@ -856,7 +1024,10 @@ body {
     outline-offset: 3px;
 }
 
-/* STICKY MOBILE ENROLLMENT */
+
+/* ========================================
+   STICKY MOBILE ENROLLMENT
+======================================== */
 
 #hoi10 .sticky {
     display: none;
@@ -871,7 +1042,10 @@ body {
     width: 100%;
 }
 
-/* TABLET RESPONSIVENESS */
+
+/* ========================================
+   TABLET RESPONSIVENESS
+======================================== */
 
 @media screen and (max-width: 900px) {
 
@@ -897,10 +1071,12 @@ body {
     #hoi10 .course h3 {
         font-size: 21px;
     }
-
 }
 
-/* MOBILE RESPONSIVENESS */
+
+/* ========================================
+   MOBILE RESPONSIVENESS
+======================================== */
 
 @media screen and (max-width: 600px) {
 
@@ -908,12 +1084,16 @@ body {
         --spacing: 18px;
     }
 
-    html, body {
+    html,
+    body {
         width: 100%;
         max-width: 100%;
         margin: 0;
         overflow-x: hidden;
     }
+
+
+    /* MOBILE HEADER */
 
     #hoi10 header {
         padding: 18px var(--spacing);
@@ -934,6 +1114,9 @@ body {
     #hoi10 .logo {
         font-size: 22px;
     }
+
+
+    /* MOBILE HERO */
 
     #hoi10 .hero {
         grid-template-columns: minmax(0, 1fr);
@@ -962,6 +1145,9 @@ body {
         padding: 12px 18px;
     }
 
+
+    /* MOBILE METRICS */
+
     #hoi10 .metrics {
         padding: 22px 10px;
     }
@@ -974,9 +1160,15 @@ body {
         font-size: 11px;
     }
 
+
+    /* MOBILE SECTIONS */
+
     #hoi10 .section {
         padding: 38px var(--spacing);
     }
+
+
+    /* MOBILE PROGRAM CARDS */
 
     #hoi10 .cards {
         grid-template-columns: minmax(0, 1fr);
@@ -1009,9 +1201,15 @@ body {
         max-width: 100%;
     }
 
+
+    /* MOBILE YOUTUBE VIDEOS */
+
     #hoi10 .program-video {
         margin: 15px 0;
     }
+
+
+    /* MOBILE PRIVATE CLASSES */
 
     #hoi10 .private-section {
         padding-top: 0;
@@ -1025,6 +1223,7 @@ body {
         width: 100%;
         margin-top: 10px;
     }
+
 
     /* MOBILE CALENDAR */
 
@@ -1081,6 +1280,7 @@ body {
         font-size: 9px;
     }
 
+
     /* MOBILE FORMS */
 
     #hoi10 input:not([type=checkbox]),
@@ -1100,6 +1300,7 @@ body {
         white-space: normal;
     }
 
+
     /* MOBILE INSTRUCTOR */
 
     #hoi10 #book + .section .panel {
@@ -1107,11 +1308,15 @@ body {
         font-size: 14px;
     }
 
+
     /* MOBILE FOOTER */
 
     #hoi10 footer {
         padding: 30px var(--spacing);
     }
+
+
+    /* MOBILE STICKY ENROLLMENT */
 
     #hoi10 .sticky {
         display: block;
@@ -1121,10 +1326,15 @@ body {
     }
 }
 
-/* REDUCED MOTION
-   Decorative transitions only.
+
+/* ========================================
+   ACCESSIBILITY — REDUCED MOTION
+
+   Only applies when the visitor has enabled
+   reduced motion on their device.
+
    Enrollment confetti remains unchanged.
-*/
+======================================== */
 
 @media (prefers-reduced-motion: reduce) {
 
@@ -1138,194 +1348,6 @@ body {
         transition: none;
     }
 
-   
-/* ========================================
-   ENHANCED COLORS AND VISUAL CHARACTER
-======================================== */
-
-:root {
-    --cream: #e5ebe5;
-    --text: #101827;
-    --muted: #3d4d46;
-    --border: #bacbc0;
-    --shadow: 0 10px 30px rgba(16, 24, 39, .12);
-}
-
-#hoi10 .hero {
-    background: linear-gradient(
-        125deg,
-        #00472b 0%,
-        #006c3b 60%,
-        #008b45 100%
-    );
-    color: #ffffff;
-}
-
-#hoi10 .hero .eyebrow {
-    background: rgba(255, 255, 255, .14);
-    color: #ffffff;
-}
-
-#hoi10 .hero p {
-    color: #e1f2e7;
-}
-
-#hoi10 .hero button {
-    background: #ffdb32;
-    color: #101827;
-}
-
-#hoi10 .art {
-    background: #005530;
-}
-
-#hoi10 .metrics {
-    background: #101827;
-}
-
-#hoi10 .metrics b {
-    color: #50ef9b;
-}
-
-#hoi10 .metrics small {
-    color: #ffffff;
-}
-
-#hoi10 .metrics > div + div {
-    border-color: #354359;
-}
-
-/* PROGRAM COLORS */
-
-#hoi10 .course.spanish {
-    --tint: #ffdb32;
-}
-
-#hoi10 .course.english {
-    --tint: #008b45;
-}
-
-#hoi10 .course.finance {
-    --tint: #5425b5;
-}
-
-#hoi10 .course.spanish .greeting {
-    color: #000000;
-}
-
-#hoi10 .course.english .greeting,
-#hoi10 .course.finance .greeting {
-    color: #ffffff;
-}
-
-#hoi10 .booking {
-    background: #b8d2c1;
-}
-
-#hoi10 #book + .section {
-    background: #d5e3d9;
-}
-
-/* ========================================
-   PROGRAM SECTION FADE ANIMATION
-======================================== */
-
-@keyframes programFade {
-
-    from {
-        opacity: 0;
-        transform: translateY(28px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-#hoi10 .program-reveal.reveal-pending > h2,
-#hoi10 .program-reveal.reveal-pending .course {
-    opacity: 0;
-}
-
-#hoi10 .program-reveal.reveal-visible > h2 {
-    animation: programFade .8s ease both;
-}
-
-#hoi10 .program-reveal.reveal-visible .course {
-    animation: programFade .9s ease both;
-}
-
-#hoi10 .program-reveal.reveal-visible .course:nth-child(1) {
-    animation-delay: .15s;
-}
-
-#hoi10 .program-reveal.reveal-visible .course:nth-child(2) {
-    animation-delay: .35s;
-}
-
-#hoi10 .program-reveal.reveal-visible .course:nth-child(3) {
-    animation-delay: .55s;
-}
-
-/* ========================================
-   RUBIK'S CUBE CALENDAR ANIMATION
-======================================== */
-
-@keyframes cubeSlide {
-
-    0% {
-        opacity: 0;
-        transform:
-            translateX(-65px)
-            rotateY(-95deg)
-            scale(.85);
-    }
-
-    70% {
-        opacity: 1;
-        transform:
-            translateX(3px)
-            rotateY(8deg)
-            scale(1);
-    }
-
-    100% {
-        opacity: 1;
-        transform:
-            translateX(0)
-            rotateY(0)
-            scale(1);
-    }
-}
-
-#book .week-grid {
-    perspective: 1100px;
-}
-
-#book .week-grid > * {
-    transform-origin: left center;
-    backface-visibility: hidden;
-}
-
-#book .week-grid.reveal-pending > * {
-    opacity: 0;
-}
-
-#book .week-grid.reveal-visible > * {
-    animation: cubeSlide .7s
-        cubic-bezier(.22, .61, .36, 1)
-        both;
-
-    animation-delay: var(--cube-delay, 0ms);
-}
-
-/* ========================================
-   ACCESSIBILITY
-======================================== */
-
-@media (prefers-reduced-motion: reduce) {
-
     #hoi10 .program-reveal > h2,
     #hoi10 .program-reveal .course,
     #book .week-grid > * {
@@ -1335,7 +1357,7 @@ body {
     }
 }
 
-   
-}
 
-/* END OF STYLESHEET */
+/* ========================================
+   END OF STYLESHEET
+======================================== */
