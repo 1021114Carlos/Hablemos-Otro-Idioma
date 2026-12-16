@@ -1137,6 +1137,205 @@ body {
     #hoi10 .social-icon {
         transition: none;
     }
+
+   
+/* ========================================
+   ENHANCED COLORS AND VISUAL CHARACTER
+======================================== */
+
+:root {
+    --cream: #e5ebe5;
+    --text: #101827;
+    --muted: #3d4d46;
+    --border: #bacbc0;
+    --shadow: 0 10px 30px rgba(16, 24, 39, .12);
+}
+
+#hoi10 .hero {
+    background: linear-gradient(
+        125deg,
+        #00472b 0%,
+        #006c3b 60%,
+        #008b45 100%
+    );
+    color: #ffffff;
+}
+
+#hoi10 .hero .eyebrow {
+    background: rgba(255, 255, 255, .14);
+    color: #ffffff;
+}
+
+#hoi10 .hero p {
+    color: #e1f2e7;
+}
+
+#hoi10 .hero button {
+    background: #ffdb32;
+    color: #101827;
+}
+
+#hoi10 .art {
+    background: #005530;
+}
+
+#hoi10 .metrics {
+    background: #101827;
+}
+
+#hoi10 .metrics b {
+    color: #50ef9b;
+}
+
+#hoi10 .metrics small {
+    color: #ffffff;
+}
+
+#hoi10 .metrics > div + div {
+    border-color: #354359;
+}
+
+/* PROGRAM COLORS */
+
+#hoi10 .course.spanish {
+    --tint: #ffdb32;
+}
+
+#hoi10 .course.english {
+    --tint: #008b45;
+}
+
+#hoi10 .course.finance {
+    --tint: #5425b5;
+}
+
+#hoi10 .course.spanish .greeting {
+    color: #000000;
+}
+
+#hoi10 .course.english .greeting,
+#hoi10 .course.finance .greeting {
+    color: #ffffff;
+}
+
+#hoi10 .booking {
+    background: #b8d2c1;
+}
+
+#hoi10 #book + .section {
+    background: #d5e3d9;
+}
+
+/* ========================================
+   PROGRAM SECTION FADE ANIMATION
+======================================== */
+
+@keyframes programFade {
+
+    from {
+        opacity: 0;
+        transform: translateY(28px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+#hoi10 .program-reveal.reveal-pending > h2,
+#hoi10 .program-reveal.reveal-pending .course {
+    opacity: 0;
+}
+
+#hoi10 .program-reveal.reveal-visible > h2 {
+    animation: programFade .8s ease both;
+}
+
+#hoi10 .program-reveal.reveal-visible .course {
+    animation: programFade .9s ease both;
+}
+
+#hoi10 .program-reveal.reveal-visible .course:nth-child(1) {
+    animation-delay: .15s;
+}
+
+#hoi10 .program-reveal.reveal-visible .course:nth-child(2) {
+    animation-delay: .35s;
+}
+
+#hoi10 .program-reveal.reveal-visible .course:nth-child(3) {
+    animation-delay: .55s;
+}
+
+/* ========================================
+   RUBIK'S CUBE CALENDAR ANIMATION
+======================================== */
+
+@keyframes cubeSlide {
+
+    0% {
+        opacity: 0;
+        transform:
+            translateX(-65px)
+            rotateY(-95deg)
+            scale(.85);
+    }
+
+    70% {
+        opacity: 1;
+        transform:
+            translateX(3px)
+            rotateY(8deg)
+            scale(1);
+    }
+
+    100% {
+        opacity: 1;
+        transform:
+            translateX(0)
+            rotateY(0)
+            scale(1);
+    }
+}
+
+#book .week-grid {
+    perspective: 1100px;
+}
+
+#book .week-grid > * {
+    transform-origin: left center;
+    backface-visibility: hidden;
+}
+
+#book .week-grid.reveal-pending > * {
+    opacity: 0;
+}
+
+#book .week-grid.reveal-visible > * {
+    animation: cubeSlide .7s
+        cubic-bezier(.22, .61, .36, 1)
+        both;
+
+    animation-delay: var(--cube-delay, 0ms);
+}
+
+/* ========================================
+   ACCESSIBILITY
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    #hoi10 .program-reveal > h2,
+    #hoi10 .program-reveal .course,
+    #book .week-grid > * {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+    }
+}
+
+   
 }
 
 /* END OF STYLESHEET */
