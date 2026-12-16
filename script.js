@@ -7,39 +7,78 @@ const r = document.getElementById('hoi10');
    APPLICATION STATE
 ======================================== */
 
-let L = 'en',
-    mode = 'group',
-    subject = 'all',
-    day = 0,
-    week = 1,
-    zone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Denver',
-    step = 'calendar',
-    sel = null,
-    records = [],
-    booking = null,
-    moving = false,
-    method = 'card',
-    name = '',
-    email = '',
-    agree = false,
-    msg = '',
-    wait = null,
-    feedback = false;
+let L = 'en';
+let week = 1;
+let zone = Intl.DateTimeFormat()
+    .resolvedOptions().timeZone || 'America/Denver';
 
-const t = (a, b) => L === 'en' ? a : b;
+let step = 'calendar';
+let selected = null;
+let booking = null;
+let moving = false;
+let records = [];
+let payment = 'card';
+let studentName = '';
+let studentEmail = '';
+let accepted = false;
+let message = '';
+let wait = null;
 
-const names = () => [
+const revealed = new Set();
+
+const motion = window.matchMedia(
+    '(prefers-reduced-motion: reduce)'
+);
+
+let observer = null;
+
+const t = (en, es) => L === 'en' ? en : es;
+
+const subjects = () => [
     t('Conversational Spanish', 'Español conversacional'),
     t('Conversational English', 'Inglés conversacional'),
     t('Financial Education', 'Educación financiera')
 ];
 
+/* ========================================
+   WEBSITE CONFIGURATION
+======================================== */
+
+const config = {
+
+    groupPrice: 15,
+
+    privatePrice: 35,
+
+    groupCapacity: 5,
+
+    privateCapacity: 1,
+
+    baseTimeZone: 'America/Denver',
+
+    playlists: {
+
+        spanish: '',
+
+        english: '',
+
+        financeEnglish: '',
+
+        financeSpanish: ''
+
+    },
+
+    linkedin: '',
+
+    substack: ''
+
+};
 
 /* ========================================
    CLASS SCHEDULE
 ======================================== */
 
-const gt = [
+const times = [
     '08:30',
     '10:00',
     '11:30',
@@ -48,8 +87,6 @@ const gt = [
     '16:00',
     '17:30'
 ];
-
-const pt = gt;
 
 const schedule = [
     [1, 0, 1, 0, 1, 0, 2],
@@ -63,1005 +100,304 @@ const anchor = new Date();
 anchor.setHours(12, 0, 0, 0);
 
 anchor.setDate(
-    anchor.getDate() - (anchor.getDay() + 6) % 7
+    anchor.getDate() -
+    (anchor.getDay() + 6) % 7
 );
 
-function date(d, w = week) {
+function date(day, w = week) {
 
-    const n = new Date(anchor);
+    const result = new Date(anchor);
 
-    n.setDate(n.getDate() + 7 * w + d);
-
-    return n;
-}
-
-function instant(h, d, w = week) {
-
-    const n = date(d, w);
-
-    const [a, b] = h.split(':').map(Number);
-
-    const target = Date.UTC(
-        n.getFullYear(),
-        n.getMonth(),
-        n.getDate(),
-        a,
-        b
+    result.setDate(
+        result.getDate() + w * 7 + day
     );
 
-    let u = target;
+    return result;
+}
+
+function instant(hour, day, w = week) {
+
+    const d = date(day, w);
+
+    const [h, m] = hour.split(':').map(Number);
+
+    const target = Date.UTC(
+        d.getFullYear(),
+        d.getMonth(),
+        d.getDate(),
+        h,
+        m
+    );
+
+    let result = target;
 
     for (let i = 0; i < 3; i++) {
 
-        const p = Object.fromEntries(
+        const parts = Object.fromEntries(
+
             new Intl.DateTimeFormat('en-US', {
-                timeZone: 'America/Denver',
+
+                timeZone: config.baseTimeZone,
+
                 year: 'numeric',
+
                 month: 'numeric',
+
                 day: 'numeric',
+
                 hour: 'numeric',
+
                 minute: 'numeric',
+
                 hourCycle: 'h23'
-            })
-            .formatToParts(new Date(u))
-            .map(x => [x.type, x.value])
+
+            }).formatToParts(new Date(result))
+              .map(p => [p.type, p.value])
+
         );
 
-        u += target - Date.UTC(
-            +p.year,
-            +p.month - 1,
-            +p.day,
-            +p.hour,
-            +p.minute
+        result += target - Date.UTC(
+
+            +parts.year,
+
+            +parts.month - 1,
+
+            +parts.day,
+
+            +parts.hour,
+
+            +parts.minute
+
         );
     }
 
-    return u;
+    return result;
 }
 
-function time(h, d, w = week) {
+function formatTime(hour, day, w = week) {
 
-    const u = instant(h, d, w);
+    const start = instant(hour, day, w);
 
-    const f = new Intl.DateTimeFormat('en-GB', {
-        timeZone: zone,
-        hour: 'numeric',
-        minute: '2-digit',
-        hourCycle: 'h23'
-    });
+    const formatter = new Intl.DateTimeFormat(
 
-    return f.format(new Date(u)).replace(/^0/, '')
-        + ' – '
-        + f.format(new Date(u + 3600000)).replace(/^0/, '');
+        L === 'en' ? 'en-US' : 'es',
+
+        {
+
+            timeZone: zone,
+
+            hour: 'numeric',
+
+            minute: '2-digit',
+
+            hourCycle: 'h23'
+
+        }
+
+    );
+
+    return formatter.format(new Date(start))
+        + ' – ' +
+        formatter.format(new Date(start + 3600000));
 }
 
-function key(m, d, w, i) {
+function sessionKey(mode, day, w, index) {
 
-    return [m, d, w, i].join('-');
+    return [mode, day, w, index].join('-');
 }
 
-function count(m, d, w, i) {
+function availability(mode, day, w, index) {
 
-    const initial = m === 'private'
-        ? ((i + d + w) % 5 === 1 ? 1 : 0)
-        : [0, 1, 3, 5, 0][(i + d + w) % 5];
+    const initial = mode === 'private'
 
-    return initial + records.filter(
-        b => b.key === key(m, d, w, i)
-        && b.status === 'confirmed'
+        ? ((index + day + w) % 5 === 1 ? 1 : 0)
+
+        : [0, 1, 3, 5, 0][(index + day + w) % 5];
+
+    return initial + records.filter(record =>
+
+        record.key === sessionKey(
+            mode, day, w, index
+        )
+
+        && record.status === 'confirmed'
+
     ).length;
 }
 
-function summary(b) {
+function summary(item) {
 
-    return names()[b.s]
-        + (
-            b.s === 2 && b.mode === 'group'
-                ? (
-                    b.d % 2 === 0
-                        ? ' · ' + t('English', 'Inglés')
-                        : ' · ' + t('Spanish', 'Español')
-                )
-                : ''
+    if (!item) return '';
+
+    const dayLabel = new Intl.DateTimeFormat(L, {
+
+        timeZone: zone,
+
+        weekday: 'long',
+
+        month: 'long',
+
+        day: 'numeric'
+
+    }).format(
+
+        new Date(
+            instant(item.hour, item.day, item.week)
         )
-        + ' · '
-        + new Intl.DateTimeFormat(L, {
-            timeZone: zone,
-            weekday: 'long',
-            month: 'short',
-            day: 'numeric'
-        }).format(new Date(instant(b.h, b.d, b.w)))
-        + ' · '
-        + time(b.h, b.d, b.w);
-}
 
-function jump() {
+    );
 
-    r.querySelector('#book')?.scrollIntoView({
-        block: 'start',
-        behavior: 'smooth'
-    });
-}
+    const language = item.subject === 2
+        && item.mode === 'group'
 
-function start(s = 'all', m = 'group', scroll = true) {
+        ? ' · ' + (
 
-    subject = String(s);
-    mode = m;
-    day = m === 'group' ? 0 : 4;
-    week = 1;
-    step = 'calendar';
-    sel = null;
-    moving = false;
-    msg = '';
-    wait = null;
+            item.day % 2 === 0
 
-    render();
+                ? t('English', 'Inglés')
 
-    if (scroll) jump();
-}
+                : t('Spanish', 'Español')
 
-const btn = (a, label, cls = 'light') => `
-    <button class="${cls}" data-a="${a}">
-        ${label}
-    </button>
-`;
+        )
 
-
-/* ========================================
-   AUTOMATIC CONFETTI
-======================================== */
-
-function celebrate() {
-
-    const box = r.querySelector('#celebration');
-
-    if (!box) return;
-
-    box.querySelectorAll('.confetti')
-        .forEach(x => x.remove());
-
-    box.scrollIntoView({
-        block: 'center',
-        behavior: 'instant'
-    });
-
-    requestAnimationFrame(() => {
-
-        requestAnimationFrame(() => {
-
-            if (!box.isConnected) return;
-
-            const layer = document.createElement('div');
-
-            layer.className = 'confetti';
-
-            layer.setAttribute('aria-hidden', 'true');
-
-            Object.assign(layer.style, {
-                position: 'absolute',
-                inset: '0',
-                width: '100%',
-                height: '100%',
-                pointerEvents: 'none',
-                overflow: 'hidden',
-                zIndex: '9999'
-            });
-
-            if (getComputedStyle(box).position === 'static') {
-                box.style.position = 'relative';
-            }
-
-            box.appendChild(layer);
-
-            const w = box.clientWidth;
-            const h = box.clientHeight;
-
-            const colors = [
-                '#ffdb32',
-                '#50ef9b',
-                '#ff3876',
-                '#5794ff',
-                '#ff7518',
-                '#c9b5ff',
-                '#ffffff'
-            ];
-
-            for (let i = 0; i < 150; i++) {
-
-                const p = document.createElement('span');
-
-                p.className = 'particle';
-
-                const size = 6 + Math.random() * 8;
-
-                const side = i % 2 === 0 ? 1 : -1;
-
-                const x = side === 1 ? 0 : w;
-
-                const y = h * 0.8;
-
-                const dx = side * (
-                    w * 0.15 + Math.random() * w * 0.8
-                );
-
-                const rise = h * (
-                    0.6 + Math.random() * 0.8
-                );
-
-                const spin = (
-                    Math.random() - 0.5
-                ) * 1500;
-
-                const duration = 2400 + Math.random() * 1400;
-
-                const delay = Math.random() * 450;
-
-                Object.assign(p.style, {
-                    position: 'absolute',
-                    display: 'block',
-                    left: '0',
-                    top: '0',
-                    width: `${size}px`,
-                    height: `${size * 1.4}px`,
-                    background: colors[i % colors.length],
-                    borderRadius: i % 4 === 0 ? '50%' : '1px',
-                    pointerEvents: 'none',
-                    opacity: '0',
-                    willChange: 'transform, opacity'
-                });
-
-                layer.appendChild(p);
-
-                const frames = [
-                    {
-                        transform: `translate(${x}px, ${y}px) rotate(0deg)`,
-                        opacity: 1,
-                        offset: 0
-                    },
-                    {
-                        transform: `translate(${x + dx * 0.55}px, ${y - rise}px) rotate(${spin * 0.4}deg)`,
-                        opacity: 1,
-                        offset: 0.35
-                    },
-                    {
-                        transform: `translate(${x + dx}px, ${h + 30}px) rotate(${spin}deg)`,
-                        opacity: 0,
-                        offset: 1
-                    }
-                ];
-
-                if (typeof p.animate === 'function') {
-
-                    p.animate(frames, {
-                        duration,
-                        delay,
-                        fill: 'both',
-                        easing: 'linear'
-                    });
-
-                } else {
-
-                    const startTime = performance.now() + delay;
-
-                    function animateParticle(now) {
-
-                        if (!p.isConnected) return;
-
-                        if (now < startTime) {
-
-                            requestAnimationFrame(animateParticle);
-
-                            return;
-                        }
-
-                        const progress = Math.min(
-                            (now - startTime) / duration,
-                            1
-                        );
-
-                        let px;
-                        let py;
-                        let rotation;
-                        let opacity;
-
-                        if (progress <= 0.35) {
-
-                            const phase = progress / 0.35;
-
-                            px = x + dx * 0.55 * phase;
-                            py = y - rise * phase;
-                            rotation = spin * 0.4 * phase;
-                            opacity = 1;
-
-                        } else {
-
-                            const phase = (
-                                progress - 0.35
-                            ) / 0.65;
-
-                            px = x + dx * (
-                                0.55 + 0.45 * phase
-                            );
-
-                            py = y - rise + (
-                                h + 30 - y + rise
-                            ) * phase;
-
-                            rotation = spin * (
-                                0.4 + 0.6 * phase
-                            );
-
-                            opacity = 1 - phase;
-                        }
-
-                        p.style.transform =
-                            `translate(${px}px, ${py}px) rotate(${rotation}deg)`;
-
-                        p.style.opacity = String(opacity);
-
-                        if (progress < 1) {
-
-                            requestAnimationFrame(animateParticle);
-                        }
-                    }
-
-                    requestAnimationFrame(animateParticle);
-                }
-            }
-
-            setTimeout(() => {
-
-                layer.remove();
-
-            }, 4600);
-
-        });
-
-    });
-}
-
-
-/* ========================================
-   WEEKLY CALENDAR
-======================================== */
-
-function calendar() {
-
-    const zones = [...new Set([
-        zone,
-        'America/Denver',
-        'America/New_York',
-        'America/Chicago',
-        'America/Los_Angeles',
-        'America/Mexico_City',
-        'America/Tegucigalpa',
-        'America/Bogota',
-        'America/Sao_Paulo',
-        'Europe/Madrid',
-        'Europe/London',
-        'Asia/Tokyo',
-        'Australia/Sydney',
-        'UTC'
-    ])];
-
-    const weekdays = L === 'en'
-        ? ['M', 'T', 'W', 'Th', 'F', 'S', 'Su']
-        : ['L', 'M', 'Mi', 'J', 'V', 'S', 'D'];
-
-    const headers = weekdays.map((x, d) => `
-        <div class="week-head">
-            ${x}
-            <small>${date(d).getDate()}</small>
-        </div>
-    `).join('');
-
-    const tiles = gt.map((h, i) =>
-
-        Array.from({ length: 7 }, (_, d) => {
-
-            if (d === 6) {
-
-                return `
-                    <div class="week-closed">
-                        ${i === 0 ? t('Closed', 'Cerrado') : '—'}
-                    </div>
-                `;
-            }
-
-            const m = d < 4 ? 'group' : 'private';
-
-            const sub = d < 4
-                ? schedule[d][i]
-                : null;
-
-            const c = count(m, d, week, i);
-
-            const full = c >= (m === 'group' ? 5 : 1);
-
-            const past = instant(h, d, week) < Date.now();
-
-            const same = moving
-                && booking.key === key(m, d, week, i);
-
-            const blocked = moving && (
-                m !== booking.mode
-                || (m === 'group' && sub !== booking.s)
-            );
-
-            const disabled = full || past || same || blocked;
-
-            const label = m === 'private'
-                ? t('Private', 'Privada')
-                : sub === 0
-                    ? t('Spanish', 'Español')
-                    : sub === 1
-                        ? t('English', 'Inglés')
-                        : t('Finance', 'Finanzas');
-
-            const availability = disabled
-                ? 'unavailable'
-                : m === 'group' && c >= 2
-                    ? 'limited'
-                    : '';
-
-            const selected = sel
-                && sel.d === d
-                && sel.i === i
-                    ? 'selected'
-                    : '';
-
-            return `
-                <div class="week-cell">
-
-                    <button
-                        class="slot ${availability} ${selected}"
-                        data-slot="${i}"
-                        data-date="${d}"
-                        ${disabled ? 'disabled' : ''}
-                    >
-
-                        <b>${time(h, d)}</b>
-
-                        <small>${label}</small>
-
-                        ${
-                            sub === 2 && m === 'group'
-                                ? `<small>${
-                                    d % 2 === 0
-                                        ? t('English', 'Inglés')
-                                        : t('Spanish', 'Español')
-                                }</small>`
-                                : ''
-                        }
-
-                    </button>
-
-                    ${
-                        full && !past && !blocked
-                        && !same && m === 'group'
-                        ? `
-                            <button
-                                class="light wait"
-                                data-wait="${i}"
-                                data-date="${d}"
-                            >
-                                ${t(
-                                    'Notify me when a spot opens',
-                                    'Avísame cuando haya un cupo disponible'
-                                )}
-                            </button>
-                        `
-                        : ''
-                    }
-
-                </div>
-            `;
-
-        }).join('')
-
-    ).join('');
-
-    const privateSelection =
-        sel && sel.mode === 'private' && !moving
-        ? `
-            <label>
-                ${t('Select your subject', 'Selecciona tu materia')}
-            </label>
-
-            <select id="private-subject">
-
-                <option value="all"
-                    ${sel.s === null ? 'selected' : ''}>
-                    ${t('Choose a subject', 'Elige una materia')}
-                </option>
-
-                ${names().map((n, i) => `
-                    <option value="${i}"
-                        ${sel.s === i ? 'selected' : ''}>
-                        ${n}
-                    </option>
-                `).join('')}
-
-            </select>
-        `
         : '';
 
-    const ready = sel && sel.s !== null;
+    return subjects()[item.subject]
 
-    return `
-        <div class="eyebrow green">
-            ${moving
-                ? t('RESCHEDULE YOUR CLASS', 'REPROGRAMA TU CLASE')
-                : t('ENROLLMENT', 'INSCRIPCIÓN')}
-        </div>
+        + language
 
-        <label>
-            ${t('Your time zone', 'Tu zona horaria')}
-        </label>
+        + ' · '
 
-        <select id="zone">
-            ${zones.map(z => `
-                <option ${z === zone ? 'selected' : ''}>
-                    ${z}
-                </option>
-            `).join('')}
-        </select>
+        + dayLabel
 
-        <div class="row" style="margin-top:16px">
+        + ' · '
 
-            <button class="light" data-a="prev"
-                ${week === 0 ? 'disabled' : ''}>
-                ‹
-            </button>
-
-            <b>
-                ${date(0).toLocaleDateString(L, {
-                    month: 'short',
-                    day: 'numeric'
-                })}
-                –
-                ${date(6).toLocaleDateString(L, {
-                    month: 'short',
-                    day: 'numeric'
-                })}
-            </b>
-
-            ${btn('next', '›')}
-
-        </div>
-
-        <div class="week-scroll">
-
-            <div class="week-grid">
-
-                ${headers}
-
-                ${tiles}
-
-            </div>
-
-        </div>
-
-        <div class="muted">
-            🟢 ${t('Available', 'Disponible')}
-            · 🟡 ${t('Limited', 'Limitada')}
-            · ⚪ ${t('Unavailable', 'No disponible')}
-        </div>
-
-        ${privateSelection}
-
-        ${msg ? `<div class="notice">${msg}</div>` : ''}
-
-        ${wait ? `
-
-            <div class="notice">
-
-                <b>${summary(wait)}</b>
-
-                <p>
-                    ${t(
-                        'Enter your email to receive a notification if a spot becomes available in this session.',
-                        'Ingresa tu correo electrónico para recibir una notificación si se libera un cupo en esta sesión.'
-                    )}
-                </p>
-
-            </div>
-
-            <label>Email</label>
-
-            <input id="waitemail" type="email">
-
-            ${btn(
-                'sendwait',
-                t('Request notification', 'Solicitar aviso'),
-                'light full'
-            )}
-
-        ` : ''}
-
-        <button
-            class="${ready ? 'yellow' : 'light'} full"
-            data-a="continue"
-            ${ready ? '' : 'disabled'}
-        >
-            ${moving
-                ? t('Review rescheduling', 'Revisar cambio')
-                : t('Continue to enrollment', 'Continuar inscripción')}
-            →
-        </button>
-    `;
+        + formatTime(
+            item.hour,
+            item.day,
+            item.week
+        );
 }
 
-
 /* ========================================
-   ENROLLMENT AND PAYMENT
+   GENERAL HELPERS
 ======================================== */
 
-function checkout() {
+function escapeHTML(value) {
+
+    return String(value ?? '').replace(
+
+        /[&<>"']/g,
+
+        character => ({
+
+            '&': '&amp;',
+
+            '<': '&lt;',
+
+            '>': '&gt;',
+
+            '"': '&quot;',
+
+            "'": '&#39;'
+
+        })[character]
+
+    );
+}
+
+function button(action, label, style = 'light') {
 
     return `
-
-        ${btn('back', t('← Calendar', '← Calendario'))}
-
-        <h2 style="margin-top:16px">
-            ${t('Complete enrollment', 'Completa tu inscripción')}
-        </h2>
-
-        <p><b>${summary(sel)}</b></p>
-
-        <label for="student-name">
-            ${t('Full name', 'Nombre completo')}
-        </label>
-
-        <input
-            id="student-name"
-            placeholder="${t('Sample name', 'Nombre ficticio')}"
-        >
-
-        <label for="student-email">Email</label>
-
-        <input
-            id="student-email"
-            type="email"
-            placeholder="student@example.com"
-        >
-
-        <label>
-            ${t('Payment method', 'Método de pago')}
-        </label>
-
-        <div class="tabs">
-            ${[
-                ['card', t('Credit card', 'Tarjeta de crédito')],
-                ['ach', 'ACH'],
-                ['zelle', 'Zelle']
-            ].map(([k, v]) => `
-                <button
-                    data-pay="${k}"
-                    class="${method === k ? 'active' : ''}"
-                >
-                    ${v}
-                </button>
-            `).join('')}
-        </div>
-
-        <div class="notice">
-            ${method === 'zelle'
-                ? t(
-                    'Bank-issued Zelle QR code pending configuration.',
-                    'Código QR bancario pendiente de configuración.'
-                )
-                : t(
-                    'Stripe secure checkout — demonstration only.',
-                    'Pago seguro Stripe — solo demostración.'
-                )}
-        </div>
-
-        <div class="notice">
-
-            <b>
-                ${t('Cancellation policy', 'Política de cancelación')}
-            </b>
-
-            <br>
-
-            ${t(
-                'Cancel more than 24 hours before class for a full refund. Cancellations within 24 hours incur a 50% fee.',
-                'Cancela con más de 24 horas de anticipación para un reembolso completo. Dentro de las 24 horas se aplica un cargo del 50%.'
-            )}
-
-        </div>
-
-        <label>
-
-            <input
-                type="checkbox"
-                id="policy-agree"
-                ${agree ? 'checked' : ''}
-            >
-
-            ${t(
-                'I accept the cancellation policy.',
-                'Acepto la política de cancelación.'
-            )}
-
-        </label>
-
-        <div class="row">
-
-            <b>Total</b>
-
-            <strong class="total">$${sel.price}.00</strong>
-
-        </div>
-
-        <div class="error"
-            id="checkout-error"
-            role="alert">
-        </div>
 
         <button
             type="button"
-            class="yellow full"
-            id="confirm-enrollment"
+            class="${style}"
+            data-action="${action}"
         >
-            ${t(
-                'Simulate payment & enrollment',
-                'Simular pago e inscripción'
-            )}
+            ${label}
         </button>
 
-        <p class="muted">
-            ${t(
-                'Demo only. Use sample details. No money is collected.',
-                'Solo demostración. Usa datos ficticios. No se cobra dinero.'
-            )}
-        </p>
     `;
 }
 
+function money(amount) {
 
-/* ========================================
-   BOOKING MANAGEMENT
-======================================== */
+    return new Intl.NumberFormat('en-US', {
 
-function bookingView() {
+        style: 'currency',
 
-    switch (step) {
+        currency: 'USD'
 
-        case 'calendar':
+    }).format(amount);
+}
 
-            return calendar();
+function scrollToSection(id) {
 
-        case 'checkout':
+    document.getElementById(id)?.scrollIntoView({
 
-            return checkout();
+        behavior: motion.matches ? 'instant' : 'smooth',
 
-        case 'confirmed':
+        block: 'start'
 
-            return `
-                <div class="success" id="celebration">
+    });
+}
 
-                    <div class="tick">✓</div>
+function resetEnrollment() {
 
-                    <h2 class="green"
-                        style="margin-top:18px;font-size:32px">
-                        ${t("You're enrolled!", "¡Ya estás inscrito!")}
-                    </h2>
+    step = 'calendar';
 
-                    <p>
-                        ${t(
-                            'A new learning adventure begins.',
-                            'Comienza una nueva aventura de aprendizaje.'
-                        )}
-                    </p>
+    selected = null;
 
-                    <strong>${summary(booking)}</strong>
+    booking = null;
 
-                </div>
+    moving = false;
 
-                <div class="notice">
-                    ${t(
-                        'Your demo reservation is confirmed. The live website will email your class and booking management links.',
-                        'Tu reserva de demostración está confirmada. El sitio real enviará los enlaces de clase y gestión por correo.'
-                    )}
-                </div>
+    message = '';
 
-                ${btn(
-                    'manage',
-                    t('Manage my booking', 'Gestionar mi reserva'),
-                    'yellow full'
-                )}
+    wait = null;
 
-                ${btn(
-                    'enroll',
-                    t('Enroll in another class',
-                      'Inscribirme en otra clase'),
-                    'light full'
-                )}
-            `;
+    accepted = false;
+}
 
-        case 'manage':
+function beginEnrollment(subject = null, mode = null) {
 
-            return `
-                <h2>
-                    ${t('My bookings', 'Mis reservas')}
-                </h2>
+    resetEnrollment();
 
-                ${records.length
-                    ? records.map((b, i) => `
-                        <div class="notice">
+    week = 1;
 
-                            <b>${summary(b)}</b>
+    render();
 
-                            <br>
+    scrollToSection('book');
 
-                            $${b.price}.00 · ${
-                                b.status === 'confirmed'
-                                    ? t('Confirmed', 'Confirmada')
-                                    : t('Cancelled', 'Cancelada')
-                            }
+    if (subject !== null || mode !== null) {
 
-                            ${b.status === 'confirmed'
-                                ? `
-                                    <div class="tabs">
+        message = subject !== null
 
-                                        <button data-move="${i}">
-                                            ${t('Reschedule', 'Reprogramar')}
-                                        </button>
+            ? t(
+                'Choose an available session for ',
+                'Elige una sesión disponible de '
+            ) + subjects()[subject] + '.'
 
-                                        <button
-                                            class="danger"
-                                            data-cancel="${i}"
-                                        >
-                                            ${t('Cancel', 'Cancelar')}
-                                        </button>
+            : t(
+                'Private classes are available on Fridays and Saturdays.',
+                'Las clases privadas están disponibles los viernes y sábados.'
+            );
 
-                                    </div>
-                                `
-                                : `
-                                    <br>
-                                    ${t('Refund', 'Reembolso')}:
-                                    $${b.refund.toFixed(2)}
-                                `}
-
-                        </div>
-                    `).join('')
-                    : `
-                        <p>
-                            ${t(
-                                'No demo reservations yet.',
-                                'No hay reservas de demostración.'
-                            )}
-                        </p>
-                    `}
-
-                ${btn(
-                    'enroll',
-                    t('Find a class', 'Buscar una clase'),
-                    'yellow full'
-                )}
-            `;
-
-        case 'move':
-
-            return `
-                <h2>
-                    ${t('Review new session', 'Revisar nueva sesión')}
-                </h2>
-
-                <p>${summary(booking)}</p>
-
-                <p>
-                    <b>${t('New session', 'Nueva sesión')}</b>
-                    <br>
-                    ${summary(sel)}
-                </p>
-
-                <div class="notice">
-                    ${t(
-                        'Rescheduling fee policy pending. Demo rescheduling has no fee.',
-                        'Política de cargos pendiente. La reprogramación de prueba no aplica cargos.'
-                    )}
-                </div>
-
-                ${btn(
-                    'confirmmove',
-                    t('Confirm rescheduling', 'Confirmar cambio'),
-                    'yellow full'
-                )}
-
-                ${btn(
-                    'manage',
-                    t('Keep original booking', 'Mantener reserva original'),
-                    'light full'
-                )}
-            `;
-
-        case 'moved':
-
-            return `
-                <div class="success">
-
-                    <div class="tick">✓</div>
-
-                    <h2>
-                        ${t(
-                            'Successfully rescheduled!',
-                            '¡Cambio confirmado!'
-                        )}
-                    </h2>
-
-                    <p>${summary(booking)}</p>
-
-                </div>
-
-                ${btn(
-                    'manage',
-                    t('Manage my booking', 'Gestionar mi reserva'),
-                    'yellow full'
-                )}
-            `;
-
-        case 'cancel':
-
-            return `
-                <h2>
-                    ${t('Cancel your reservation', 'Cancelar tu reserva')}
-                </h2>
-
-                <p>${summary(booking)}</p>
-
-                <div class="notice">
-
-                    ${t('Cancellation fee', 'Cargo por cancelación')}:
-                    $${booking.fee.toFixed(2)}
-
-                    <br>
-
-                    <strong>
-                        ${t('Refund', 'Reembolso')}:
-                        $${(booking.price - booking.fee).toFixed(2)}
-                    </strong>
-
-                </div>
-
-                ${btn(
-                    'confirmcancel',
-                    t('Confirm cancellation', 'Confirmar cancelación'),
-                    'danger full'
-                )}
-
-                ${btn(
-                    'manage',
-                    t('Keep my reservation', 'Mantener mi reserva'),
-                    'light full'
-                )}
-            `;
-
-        default:
-
-            return calendar();
+        render();
     }
 }
 
-
 /* ========================================
-   YOUTUBE PLAYLIST CONFIGURATION
+   YOUTUBE VIDEOS
 ======================================== */
 
-const youtubePlaylists = {
-    conversationalSpanish: "",
-    conversationalEnglish: "",
-    financeEnglish: "",
-    financeSpanish: ""
-};
+function youtubePlayer(id, title, language) {
 
-function youtubePlayer(playlistId, title, language) {
-
-    const validId = /^[A-Za-z0-9_-]+$/.test(playlistId);
+    const valid = /^[A-Za-z0-9_-]+$/.test(id);
 
     return `
+
         <div class="program-video">
 
             <div class="video-title">
@@ -1074,10 +410,10 @@ function youtubePlayer(playlistId, title, language) {
 
             <div class="video-frame">
 
-                ${validId ? `
+                ${valid ? `
 
                     <iframe
-                        src="https://www.youtube-nocookie.com/embed/videoseries?list=${playlistId}"
+                        src="https://www.youtube-nocookie.com/embed/videoseries?list=${id}"
                         title="${title}"
                         loading="lazy"
                         allow="encrypted-media; picture-in-picture; fullscreen"
@@ -1088,30 +424,25 @@ function youtubePlayer(playlistId, title, language) {
 
                     <div class="video-placeholder">
 
-                        <div class="youtube-play-icon">
+                        <svg
+                            viewBox="0 0 68 48"
+                            width="54"
+                            height="38"
+                            aria-hidden="true">
 
-                            <svg
-                                viewBox="0 0 68 48"
-                                width="54"
-                                height="38"
-                                aria-hidden="true"
-                            >
+                            <rect
+                                width="68"
+                                height="48"
+                                rx="11"
+                                fill="#ff0000"
+                            />
 
-                                <rect
-                                    width="68"
-                                    height="48"
-                                    rx="11"
-                                    fill="#FF0000"
-                                />
+                            <path
+                                d="M27 13 L45 24 L27 35 Z"
+                                fill="#ffffff"
+                            />
 
-                                <path
-                                    d="M27 13 L45 24 L27 35 Z"
-                                    fill="#FFFFFF"
-                                />
-
-                            </svg>
-
-                        </div>
+                        </svg>
 
                         <span>
                             ${t(
@@ -1127,1530 +458,2629 @@ function youtubePlayer(playlistId, title, language) {
             </div>
 
         </div>
+
     `;
 }
 
-function programVideos(i) {
+/* ========================================
+   PROGRAM CARDS
+======================================== */
 
-    if (i === 0) {
+function programCards() {
 
-        return youtubePlayer(
-            youtubePlaylists.conversationalSpanish,
-            "Learn Spanish",
-            "Videos in English"
-        );
-    }
+    const programs = [
 
-    if (i === 1) {
+        {
 
-        return youtubePlayer(
-            youtubePlaylists.conversationalEnglish,
-            "Aprende Inglés",
-            "Videos en español"
-        );
-    }
+            style: 'spanish',
 
-    if (i === 2) {
+            greeting: '¡Hola!',
 
-        return L === "en"
-            ? youtubePlayer(
-                youtubePlaylists.financeEnglish,
-                "Financial Education",
-                "Videos in English"
+            title: subjects()[0],
+
+            description: t(
+
+                'Build confidence speaking Spanish through practical conversations and real-life situations.',
+
+                'Desarrolla confianza al hablar español mediante conversaciones prácticas y situaciones reales.'
+
+            ),
+
+            video: youtubePlayer(
+
+                config.playlists.spanish,
+
+                'Learn Spanish',
+
+                'Videos in English'
+
             )
-            : youtubePlayer(
-                youtubePlaylists.financeSpanish,
-                "Educación Financiera",
-                "Videos en español"
-            );
-    }
 
-    return "";
+        },
+
+        {
+
+            style: 'english',
+
+            greeting: 'Hello!',
+
+            title: subjects()[1],
+
+            description: t(
+
+                'Improve your English communication skills for work, travel, and everyday life.',
+
+                'Mejora tu comunicación en inglés para el trabajo, los viajes y la vida cotidiana.'
+
+            ),
+
+            video: youtubePlayer(
+
+                config.playlists.english,
+
+                'Aprende Inglés',
+
+                'Videos en español'
+
+            )
+
+        },
+
+        {
+
+            style: 'finance',
+
+            greeting: '↗ %',
+
+            title: subjects()[2],
+
+            description: t(
+
+                'Understand money, budgeting, saving, and essential financial concepts for a more confident future.',
+
+                'Comprende el dinero, los presupuestos, el ahorro y los conceptos financieros esenciales para un futuro con mayor confianza.'
+
+            ),
+
+            video: youtubePlayer(
+
+                L === 'en'
+
+                    ? config.playlists.financeEnglish
+
+                    : config.playlists.financeSpanish,
+
+                t(
+                    'Financial Education',
+                    'Educación Financiera'
+                ),
+
+                t(
+                    'Videos in English',
+                    'Videos en español'
+                )
+
+            )
+
+        }
+
+    ];
+
+    return programs.map((program, index) => `
+
+        <article
+            class="course ${program.style}"
+            data-reveal="course-${index}"
+            style="--delay:${index * 140}ms"
+        >
+
+            <div class="greeting">
+
+                ${program.greeting}
+
+            </div>
+
+            <div class="course-tag">
+
+                ${t('LEARN WITH US', 'APRENDE CON NOSOTROS')}
+
+            </div>
+
+            <h3>${program.title}</h3>
+
+            <p>${program.description}</p>
+
+            ${program.video}
+
+            <div class="course-price">
+
+                <strong>
+                    ${money(config.groupPrice)}
+                </strong>
+
+                <span>
+                    / ${t('class', 'clase')}
+                </span>
+
+            </div>
+
+            <button
+                type="button"
+                data-course="${index}"
+            >
+
+                ${t('Explore classes', 'Explorar clases')}
+
+                <span>→</span>
+
+            </button>
+
+        </article>
+
+    `).join('');
 }
 
+/* ========================================
+   WEEKLY CALENDAR
+======================================== */
+
+function calendar() {
+
+    const zones = [...new Set([
+
+        zone,
+
+        'America/Denver',
+
+        'America/New_York',
+
+        'America/Chicago',
+
+        'America/Los_Angeles',
+
+        'America/Mexico_City',
+
+        'America/Tegucigalpa',
+
+        'America/Bogota',
+
+        'America/Sao_Paulo',
+
+        'Europe/Madrid',
+
+        'Europe/London',
+
+        'Asia/Tokyo',
+
+        'Australia/Sydney',
+
+        'UTC'
+
+    ])];
+
+    const weekdays = L === 'en'
+
+        ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+
+        : ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+
+    const headers = weekdays.map((label, day) => `
+
+        <div class="week-head">
+
+            ${label}
+
+            <strong>
+                ${date(day).getDate()}
+            </strong>
+
+        </div>
+
+    `).join('');
+
+    const tiles = times.map((hour, index) =>
+
+        Array.from({length: 7}, (_, day) => {
+
+            if (day === 6) {
+
+                return `
+
+                    <div class="week-closed">
+
+                        ${index === 0
+
+                            ? t('Closed', 'Cerrado')
+
+                            : '—'
+
+                        }
+
+                    </div>
+
+                `;
+            }
+
+            const mode = day < 4 ? 'group' : 'private';
+
+            const subject = mode === 'group'
+
+                ? schedule[day][index]
+
+                : null;
+
+            const count = availability(
+
+                mode, day, week, index
+
+            );
+
+            const capacity = mode === 'group'
+
+                ? config.groupCapacity
+
+                : config.privateCapacity;
+
+            const full = count >= capacity;
+
+            const past = instant(hour, day) < Date.now();
+
+            const same = moving && booking
+
+                && booking.key === sessionKey(
+
+                    mode, day, week, index
+
+                );
+
+            const blocked = moving && booking && (
+
+                mode !== booking.mode
+
+                || (
+
+                    mode === 'group'
+
+                    && subject !== booking.subject
+
+                )
+
+            );
+
+            const disabled = full || past || same || blocked;
+
+            const status = disabled
+
+                ? 'unavailable'
+
+                : mode === 'group' && count >= 2
+
+                    ? 'limited'
+
+                    : 'available';
+
+            const active = selected
+
+                && selected.day === day
+
+                && selected.index === index
+
+                && selected.week === week;
+
+            const label = mode === 'private'
+
+                ? t('Private', 'Privada')
+
+                : [
+
+                    t('Spanish', 'Español'),
+
+                    t('English', 'Inglés'),
+
+                    t('Finance', 'Finanzas')
+
+                ][subject];
+
+            return `
+
+                <div class="week-cell">
+
+                    <button
+
+                        type="button"
+
+                        class="slot ${status} ${active ? 'selected' : ''}"
+
+                        data-slot="${index}"
+
+                        data-day="${day}"
+
+                        ${disabled ? 'disabled' : ''}
+
+                    >
+
+                        <b>${formatTime(hour, day)}</b>
+
+                        <small>${label}</small>
+
+                        ${subject === 2 ? `
+
+                            <small>
+
+                                ${day % 2 === 0
+
+                                    ? t('English', 'Inglés')
+
+                                    : t('Spanish', 'Español')
+
+                                }
+
+                            </small>
+
+                        ` : ''}
+
+                    </button>
+
+                    ${full && !past && !blocked
+                        && !same && mode === 'group'
+
+                        ? `
+
+                            <button
+                                type="button"
+                                class="wait"
+                                data-wait="${index}"
+                                data-day="${day}"
+                            >
+
+                                ${t(
+                                    'Notify me',
+                                    'Avísame'
+                                )}
+
+                            </button>
+
+                        `
+
+                        : ''
+
+                    }
+
+                </div>
+
+            `;
+
+        }).join('')
+
+    ).join('');
+
+    const first = date(0).toLocaleDateString(L, {
+
+        month: 'short',
+
+        day: 'numeric'
+
+    });
+
+    const last = date(6).toLocaleDateString(L, {
+
+        month: 'short',
+
+        day: 'numeric',
+
+        year: 'numeric'
+
+    });
+
+    return `
+
+        <div class="eyebrow green">
+
+            ${moving
+
+                ? t('RESCHEDULE YOUR CLASS', 'REPROGRAMA TU CLASE')
+
+                : t('ENROLLMENT', 'INSCRIPCIÓN')
+
+            }
+
+        </div>
+
+        <h2 class="calendar-title">
+
+            ${t('Find your next class', 'Encuentra tu próxima clase')}
+
+        </h2>
+
+        <label for="zone">
+
+            ${t('Your time zone', 'Tu zona horaria')}
+
+        </label>
+
+        <select id="zone">
+
+            ${zones.map(z => `
+
+                <option
+                    value="${escapeHTML(z)}"
+                    ${z === zone ? 'selected' : ''}
+                >
+
+                    ${escapeHTML(z)}
+
+                </option>
+
+            `).join('')}
+
+        </select>
+
+        <div class="calendar-toolbar">
+
+            <button
+                type="button"
+                class="calendar-arrow"
+                data-action="previous"
+                aria-label="${t('Previous week', 'Semana anterior')}"
+                ${week === 0 ? 'disabled' : ''}
+            >
+
+                ‹
+
+            </button>
+
+            <strong>${first} — ${last}</strong>
+
+            <button
+                type="button"
+                class="calendar-arrow"
+                data-action="next"
+                aria-label="${t('Next week', 'Semana siguiente')}"
+            >
+
+                ›
+
+            </button>
+
+        </div>
+
+        <div
+            class="calendar-reveal"
+            data-reveal="calendar"
+        >
+
+            <div class="week-scroll">
+
+                <div class="week-grid">
+
+                    ${headers}
+
+                    ${tiles}
+
+                </div>
+
+            </div>
+
+            <div
+                class="calendar-roll"
+                aria-hidden="true"
+            ></div>
+
+        </div>
+
+        <div class="calendar-legend">
+
+            <span>
+                <i class="legend-dot available"></i>
+                ${t('Available', 'Disponible')}
+            </span>
+
+            <span>
+                <i class="legend-dot limited"></i>
+                ${t('Limited', 'Limitada')}
+            </span>
+
+            <span>
+                <i class="legend-dot unavailable"></i>
+                ${t('Unavailable', 'No disponible')}
+            </span>
+
+        </div>
+
+        ${selected && selected.mode === 'private' && !moving
+
+            ? `
+
+                <label for="private-subject">
+
+                    ${t('Select your subject', 'Selecciona tu materia')}
+
+                </label>
+
+                <select id="private-subject">
+
+                    <option value="">
+
+                        ${t('Choose a subject', 'Elige una materia')}
+
+                    </option>
+
+                    ${subjects().map((name, index) => `
+
+                        <option
+
+                            value="${index}"
+
+                            ${selected.subject === index ? 'selected' : ''}
+
+                        >
+
+                            ${name}
+
+                        </option>
+
+                    `).join('')}
+
+                </select>
+
+            `
+
+            : ''
+
+        }
+
+        ${selected && selected.subject !== null
+
+            ? `
+
+                <div class="notice selected-summary">
+
+                    <strong>${summary(selected)}</strong>
+
+                    <p>${money(selected.price)}</p>
+
+                </div>
+
+            `
+
+            : ''
+
+        }
+
+        ${message
+
+            ? `<div class="notice">${escapeHTML(message)}</div>`
+
+            : ''
+
+        }
+
+        ${wait ? `
+
+            <div class="notice">
+
+                <strong>${summary(wait)}</strong>
+
+                <p>
+
+                    ${t(
+
+                        'Enter your email to request a notification if a spot becomes available.',
+
+                        'Ingresa tu correo para solicitar una notificación si se libera un cupo.'
+
+                    )}
+
+                </p>
+
+                <label for="wait-email">Email</label>
+
+                <input
+                    id="wait-email"
+                    type="email"
+                    placeholder="student@example.com"
+                >
+
+                ${button(
+
+                    'send-wait',
+
+                    t('Request notification', 'Solicitar aviso'),
+
+                    'light full'
+
+                )}
+
+            </div>
+
+        ` : ''}
+
+        <button
+
+            type="button"
+
+            class="yellow full"
+
+            data-action="continue"
+
+            ${!selected || selected.subject === null ? 'disabled' : ''}
+
+        >
+
+            ${moving
+
+                ? t('Review rescheduling', 'Revisar cambio')
+
+                : t('Continue to enrollment', 'Continuar inscripción')
+
+            }
+
+            →
+
+        </button>
+
+    `;
+}
 
 /* ========================================
-   COMPLETE WEBSITE
+   SELECT CALENDAR SESSION
+======================================== */
+
+function selectSession(index, day) {
+
+    const mode = day < 4 ? 'group' : 'private';
+
+    selected = {
+
+        index,
+
+        day,
+
+        week,
+
+        mode,
+
+        hour: times[index],
+
+        subject: mode === 'group'
+
+            ? schedule[day][index]
+
+            : moving && booking
+
+                ? booking.subject
+
+                : null,
+
+        price: mode === 'group'
+
+            ? config.groupPrice
+
+            : config.privatePrice,
+
+        key: sessionKey(mode, day, week, index)
+
+    };
+
+    message = '';
+
+    wait = null;
+
+    render();
+}
+
+/* ========================================
+   CHECKOUT
+======================================== */
+
+function checkout() {
+
+    return `
+
+        ${button('back', t('← Calendar', '← Calendario'))}
+
+        <div class="eyebrow green checkout-heading">
+
+            ${t('YOUR NEXT STEP', 'TU SIGUIENTE PASO')}
+
+        </div>
+
+        <h2>
+
+            ${t('Complete enrollment', 'Completa tu inscripción')}
+
+        </h2>
+
+        <div class="notice">
+
+            <strong>${summary(selected)}</strong>
+
+        </div>
+
+        <form id="enrollment-form">
+
+            <label for="student-name">
+
+                ${t('Full name', 'Nombre completo')}
+
+            </label>
+
+            <input
+
+                id="student-name"
+
+                name="name"
+
+                autocomplete="name"
+
+                value="${escapeHTML(studentName)}"
+
+                required
+
+            >
+
+            <label for="student-email">Email</label>
+
+            <input
+
+                id="student-email"
+
+                name="email"
+
+                type="email"
+
+                autocomplete="email"
+
+                value="${escapeHTML(studentEmail)}"
+
+                required
+
+            >
+
+            <label>
+
+                ${t('Payment method', 'Método de pago')}
+
+            </label>
+
+            <div class="tabs">
+
+                ${[
+
+                    ['card', t('Credit card', 'Tarjeta de crédito')],
+
+                    ['ach', 'ACH'],
+
+                    ['zelle', 'Zelle']
+
+                ].map(([key, label]) => `
+
+                    <button
+
+                        type="button"
+
+                        data-payment="${key}"
+
+                        class="${payment === key ? 'active' : ''}"
+
+                    >
+
+                        ${label}
+
+                    </button>
+
+                `).join('')}
+
+            </div>
+
+            <div class="notice">
+
+                ${payment === 'zelle'
+
+                    ? t(
+
+                        'Bank-issued Zelle QR code pending configuration.',
+
+                        'Código QR bancario pendiente de configuración.'
+
+                    )
+
+                    : t(
+
+                        'Stripe secure checkout — demonstration only.',
+
+                        'Pago seguro Stripe — solo demostración.'
+
+                    )
+
+                }
+
+            </div>
+
+            <div class="notice">
+
+                <strong>
+
+                    ${t('Cancellation policy', 'Política de cancelación')}
+
+                </strong>
+
+                <p>
+
+                    ${t(
+
+                        'Cancel more than 24 hours before class for a full refund. Cancellations within 24 hours incur a 50% fee.',
+
+                        'Cancela con más de 24 horas de anticipación para un reembolso completo. Dentro de las 24 horas se aplica un cargo del 50%.'
+
+                    )}
+
+                </p>
+
+            </div>
+
+            <label class="checkbox-label">
+
+                <input
+
+                    type="checkbox"
+
+                    id="policy-agree"
+
+                    ${accepted ? 'checked' : ''}
+
+                    required
+
+                >
+
+                ${t(
+
+                    'I accept the cancellation policy.',
+
+                    'Acepto la política de cancelación.'
+
+                )}
+
+            </label>
+
+            <div class="total-row">
+
+                <strong>Total</strong>
+
+                <strong class="total">
+
+                    ${money(selected.price)}
+
+                </strong>
+
+            </div>
+
+            <div class="error" role="alert">
+
+                ${escapeHTML(message)}
+
+            </div>
+
+            <button
+                type="submit"
+                class="yellow full"
+            >
+
+                ${t(
+
+                    'Simulate payment & enrollment',
+
+                    'Simular pago e inscripción'
+
+                )}
+
+            </button>
+
+            <p class="muted">
+
+                ${t(
+
+                    'Demo only. Use sample details. No money is collected.',
+
+                    'Solo demostración. Usa datos ficticios. No se cobra dinero.'
+
+                )}
+
+            </p>
+
+        </form>
+
+    `;
+}
+
+/* ========================================
+   BOOKING MANAGEMENT
+======================================== */
+
+function bookingView() {
+
+    switch (step) {
+
+        case 'checkout':
+
+            return checkout();
+
+        case 'confirmed':
+
+            return `
+
+                <div class="success" id="celebration">
+
+                    <div class="tick">✓</div>
+
+                    <h2>
+
+                        ${t("You're enrolled!", '¡Ya estás inscrito!')}
+
+                    </h2>
+
+                    <p>
+
+                        ${t(
+
+                            'A new learning adventure begins.',
+
+                            'Comienza una nueva aventura de aprendizaje.'
+
+                        )}
+
+                    </p>
+
+                    <strong>${summary(booking)}</strong>
+
+                </div>
+
+                <div class="notice">
+
+                    ${t(
+
+                        'Your demo reservation is confirmed. No payment has been collected.',
+
+                        'Tu reserva de demostración está confirmada. No se ha realizado ningún cobro.'
+
+                    )}
+
+                </div>
+
+                ${button(
+
+                    'manage',
+
+                    t('Manage my booking', 'Gestionar mi reserva'),
+
+                    'yellow full'
+
+                )}
+
+                ${button(
+
+                    'enroll',
+
+                    t('Enroll in another class', 'Inscribirme en otra clase'),
+
+                    'light full'
+
+                )}
+
+            `;
+
+        case 'manage':
+
+            return `
+
+                <h2>${t('My bookings', 'Mis reservas')}</h2>
+
+                ${records.length
+
+                    ? records.map((record, index) => `
+
+                        <div class="notice booking-record">
+
+                            <strong>${summary(record)}</strong>
+
+                            <p>
+
+                                ${money(record.price)}
+
+                                ·
+
+                                ${record.status === 'confirmed'
+
+                                    ? t('Confirmed', 'Confirmada')
+
+                                    : t('Cancelled', 'Cancelada')
+
+                                }
+
+                            </p>
+
+                            ${record.status === 'confirmed'
+
+                                ? `
+
+                                    <div class="tabs">
+
+                                        <button
+
+                                            type="button"
+
+                                            data-move="${index}"
+
+                                        >
+
+                                            ${t('Reschedule', 'Reprogramar')}
+
+                                        </button>
+
+                                        <button
+
+                                            type="button"
+
+                                            class="danger"
+
+                                            data-cancel="${index}"
+
+                                        >
+
+                                            ${t('Cancel', 'Cancelar')}
+
+                                        </button>
+
+                                    </div>
+
+                                `
+
+                                : `
+
+                                    <p>
+
+                                        ${t('Refund', 'Reembolso')}:
+
+                                        ${money(record.refund || 0)}
+
+                                    </p>
+
+                                `
+
+                            }
+
+                        </div>
+
+                    `).join('')
+
+                    : `
+
+                        <p>
+
+                            ${t(
+
+                                'No demo reservations yet.',
+
+                                'No hay reservas de demostración.'
+
+                            )}
+
+                        </p>
+
+                    `
+
+                }
+
+                ${button(
+
+                    'enroll',
+
+                    t('Find a class', 'Buscar una clase'),
+
+                    'yellow full'
+
+                )}
+
+            `;
+
+        case 'move':
+
+            return `
+
+                <h2>
+
+                    ${t('Review new session', 'Revisar nueva sesión')}
+
+                </h2>
+
+                <div class="notice">
+
+                    <strong>
+
+                        ${t('Original session', 'Sesión original')}
+
+                    </strong>
+
+                    <p>${summary(booking)}</p>
+
+                </div>
+
+                <div class="notice">
+
+                    <strong>
+
+                        ${t('New session', 'Nueva sesión')}
+
+                    </strong>
+
+                    <p>${summary(selected)}</p>
+
+                </div>
+
+                <p class="muted">
+
+                    ${t(
+
+                        'Demo rescheduling has no fee.',
+
+                        'La reprogramación de prueba no aplica cargos.'
+
+                    )}
+
+                </p>
+
+                ${button(
+
+                    'confirm-move',
+
+                    t('Confirm rescheduling', 'Confirmar cambio'),
+
+                    'yellow full'
+
+                )}
+
+                ${button(
+
+                    'manage',
+
+                    t('Keep original booking', 'Mantener reserva original'),
+
+                    'light full'
+
+                )}
+
+            `;
+
+        case 'moved':
+
+            return `
+
+                <div class="success">
+
+                    <div class="tick">✓</div>
+
+                    <h2>
+
+                        ${t('Successfully rescheduled!', '¡Cambio confirmado!')}
+
+                    </h2>
+
+                    <p>${summary(booking)}</p>
+
+                </div>
+
+                ${button(
+
+                    'manage',
+
+                    t('Manage my booking', 'Gestionar mi reserva'),
+
+                    'yellow full'
+
+                )}
+
+            `;
+
+        case 'cancel':
+
+            return `
+
+                <h2>
+
+                    ${t('Cancel your reservation', 'Cancelar tu reserva')}
+
+                </h2>
+
+                <p>${summary(booking)}</p>
+
+                <div class="notice">
+
+                    <p>
+
+                        ${t('Cancellation fee', 'Cargo por cancelación')}:
+
+                        ${money(booking.fee)}
+
+                    </p>
+
+                    <strong>
+
+                        ${t('Refund', 'Reembolso')}:
+
+                        ${money(booking.price - booking.fee)}
+
+                    </strong>
+
+                </div>
+
+                ${button(
+
+                    'confirm-cancel',
+
+                    t('Confirm cancellation', 'Confirmar cancelación'),
+
+                    'danger full'
+
+                )}
+
+                ${button(
+
+                    'manage',
+
+                    t('Keep my reservation', 'Mantener mi reserva'),
+
+                    'light full'
+
+                )}
+
+            `;
+
+        default:
+
+            return calendar();
+    }
+}
+
+/* ========================================
+   COMPLETE WEBSITE RENDER
 ======================================== */
 
 function render() {
 
     document.documentElement.lang = L;
 
-    const n = names();
-
-    const descriptions = [
-
-        t(
-            'Designed for non-Spanish speakers who want to improve their comprehension, communication and conversational skills in Spanish.',
-            'Diseñado para personas que no hablan español y desean mejorar su comprensión, comunicación y habilidades conversacionales en español.'
-        ),
-
-        t(
-            'Designed for non-English speakers who want to improve their comprehension, communication and conversational skills in English.',
-            'Diseñado para personas que no hablan inglés y desean mejorar su comprensión, comunicación y habilidades conversacionales en inglés.'
-        ),
-
-        t(
-            'Learn how saving, investing, retirement planning and personal financial strategies work. Develop the knowledge to make informed financial decisions.<br><br>Available in English and Spanish.',
-            'Aprende cómo funcionan el ahorro, las inversiones, la planificación para la jubilación y las estrategias financieras personales. Desarrolla los conocimientos necesarios para tomar decisiones financieras informadas.<br><br>Disponible en inglés y español.'
-        )
-
-    ];
-
     r.innerHTML = `
 
-        <header>
+        <header class="site-header">
 
-            <div class="logo">
-                Hablemos
-                <span class="green">Otro Idioma</span>
-                <small>LLC</small>
-            </div>
+            <a class="logo" href="#top">
 
-            <div class="row">
+                <span class="logo-mark">H.</span>
 
-                ${btn('lang', L === 'en' ? 'ES' : 'EN')}
+                <span>
 
-                ${btn(
+                    Hablemos Otro Idioma
+
+                    <small>LEARN · CONNECT · GROW</small>
+
+                </span>
+
+            </a>
+
+            <nav class="navigation">
+
+                ${button(
+
+                    'programs',
+
+                    t('Programs', 'Programas')
+
+                )}
+
+                ${button(
+
                     'manage',
-                    t('My booking', 'Mi reserva')
+
+                    t('My bookings', 'Mis reservas')
+
                 )}
 
-                ${btn(
+                ${button(
+
+                    'language',
+
+                    L === 'en' ? 'ES' : 'EN'
+
+                )}
+
+                ${button(
+
                     'enroll',
+
                     t('Enroll now', 'Inscríbete'),
-                    'yellow'
+
+                    'dark'
+
                 )}
 
-            </div>
+            </nav>
 
         </header>
 
+        <main id="top">
 
-        <!-- HERO -->
+            <section class="hero">
 
-        <div class="hero">
+                <div class="hero-content">
 
-            <div>
+                    <div class="eyebrow hero-label">
 
-                <div class="eyebrow">
-                    ${t('LIVE ONLINE CLASSES', 'CLASES EN VIVO')}
-                </div>
+                        ${t(
 
-                <h1>
-                    ${t(
-                        'New languages.<br>New possibilities.',
-                        'Nuevos idiomas.<br>Nuevas posibilidades.'
-                    )}
-                </h1>
+                            'YOUR LEARNING JOURNEY STARTS HERE',
 
-                <p>
-                    ${t(
-                        'Speak confidently. Build financial knowledge. Connect with the world.',
-                        'Habla con confianza. Desarrolla tus conocimientos financieros. Conecta con el mundo.'
-                    )}
-                </p>
+                            'TU CAMINO DE APRENDIZAJE COMIENZA AQUÍ'
 
-                ${btn(
-                    'enroll',
-                    t('Enroll in a class', 'Inscríbete en una clase')
-                        + ' →',
-                    'yellow'
-                )}
-
-            </div>
-
-            <div class="art">
-
-                <div class="bubble">¡Hablemos!</div>
-
-                <div class="bubble english">Let's talk.</div>
-
-                <div class="bubble finance">↗ Money & life.</div>
-
-            </div>
-
-        </div>
-
-
-        <!-- METRICS -->
-
-        <div class="metrics">
-
-            <div>
-
-                <b>5:1</b>
-
-                <small>
-                    ${t('Small groups', 'Grupos pequeños')}
-                </small>
-
-            </div>
-
-            <div>
-
-                <b>60 min</b>
-
-                <small>
-                    ${t('Live classes', 'Clases en vivo')}
-                </small>
-
-            </div>
-
-            <div>
-
-                <b>$20</b>
-
-                <small>
-                    ${t('Per person', 'Por persona')}
-                </small>
-
-            </div>
-
-        </div>
-
-
-        <!-- PROGRAMS -->
-
-        <div class="section" id="program-section">
-
-            <h2 id="program-heading">
-                ${t(
-                    'What would you like to learn?',
-                    '¿Qué quieres aprender?'
-                )}
-            </h2>
-
-            <div class="cards">
-
-                ${descriptions.map((p, i) => `
-
-                    <div class="course ${
-                        ['spanish', 'english', 'finance'][i]
-                    }">
-
-                        <div class="greeting">
-                            ${['¡Hola!', 'Hello!', '↗ %'][i]}
-                        </div>
-
-                        <h3>${n[i]}</h3>
-
-                        <p>${p}</p>
-
-                        ${programVideos(i)}
-
-                        <button data-course="${i}">
-                            ${t('Enroll · $20', 'Inscríbete · $20')} →
-                        </button>
+                        )}
 
                     </div>
 
-                `).join('')}
+                    <h1>
 
-            </div>
+                        ${t(
 
-            <p class="muted">
-                ${t(
-                    'Our goal: help you develop greater confidence in your second language through conversational practice.',
-                    'Nuestra meta: ayudarte a desarrollar mayor confianza en tu segundo idioma mediante la práctica conversacional.'
-                )}
-            </p>
+                            'Learn something new.',
 
-        </div>
+                            'Aprende algo nuevo.'
 
+                        )}
 
-        <!-- PRIVATE CLASSES -->
+                        <span>
 
-        <div class="section private-section">
+                            ${t(
 
-            <div class="panel row">
+                                'Open new doors.',
+
+                                'Abre nuevas puertas.'
+
+                            )}
+
+                        </span>
+
+                    </h1>
+
+                    <p>
+
+                        ${t(
+
+                            'Discover conversational Spanish, English, and financial education through practical, interactive online classes designed for real life.',
+
+                            'Descubre el español conversacional, el inglés y la educación financiera mediante clases prácticas e interactivas diseñadas para la vida real.'
+
+                        )}
+
+                    </p>
+
+                    <div class="hero-actions">
+
+                        ${button(
+
+                            'programs',
+
+                            t('Explore programs', 'Explorar programas') + ' →',
+
+                            'yellow'
+
+                        )}
+
+                        ${button(
+
+                            'enroll',
+
+                            t('View schedule', 'Ver horarios'),
+
+                            'outline'
+
+                        )}
+
+                    </div>
+
+                </div>
+
+                <div class="art" aria-hidden="true">
+
+                    <div class="art-circle"></div>
+
+                    <div class="art-ring"></div>
+
+                    <div class="bubble spanish">
+
+                        ¡Hola!
+
+                        <small>ES</small>
+
+                    </div>
+
+                    <div class="bubble english">
+
+                        Hello!
+
+                        <small>EN</small>
+
+                    </div>
+
+                    <div class="bubble finance">
+
+                        ${t('Financial confidence', 'Confianza financiera')}
+
+                        <span>↗</span>
+
+                    </div>
+
+                    <div class="art-caption">
+
+                        ${t('A world of possibilities', 'Un mundo de posibilidades')}
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <section class="metrics">
 
                 <div>
 
-                    <div class="eyebrow" style="color:#ffdb32">
-                        ${t('ONE-ON-ONE', 'CLASES INDIVIDUALES')}
-                    </div>
+                    <b>3</b>
 
-                    <h2 style="margin:10px 0">
-                        ${t('Your time. Your pace.', 'Tu tiempo. Tu ritmo.')}
-                    </h2>
-
-                    <p>
-                        ${t(
-                            'Friday & Saturday · $40/hour',
-                            'Viernes y sábado · $40/hora'
-                        )}
-                    </p>
+                    <small>${t('Learning programs', 'Programas educativos')}</small>
 
                 </div>
 
-                ${btn(
-                    'private',
-                    t('Book private class', 'Reserva clase privada')
-                        + ' →',
-                    'yellow'
-                )}
+                <div>
 
-            </div>
+                    <b>5</b>
 
-        </div>
+                    <small>${t('Maximum group size', 'Máximo por grupo')}</small>
 
+                </div>
 
-        <!-- ENROLLMENT -->
+                <div>
 
-        <div class="section booking" id="book">
+                    <b>100%</b>
 
-            <h2>
-                ${t('Find your next class', 'Encuentra tu próxima clase')}
-            </h2>
+                    <small>${t('Online learning', 'Aprendizaje en línea')}</small>
 
-            <div class="panel">
+                </div>
 
-                ${bookingView()}
+            </section>
 
-            </div>
+            <section class="section" id="program-section">
 
-        </div>
+                <div class="eyebrow green">
 
+                    ${t('FIND YOUR PATH', 'ENCUENTRA TU CAMINO')}
 
-        <!-- INSTRUCTOR -->
+                </div>
 
-        <div class="section">
+                <h2 class="section-title">
 
-            <div class="eyebrow green">
-                ${t('MEET YOUR INSTRUCTOR', 'CONOCE A TU INSTRUCTOR')}
-            </div>
+                    ${t(
 
-            <h2 style="margin-top:12px">
-                ${t('Learning through connection.', 'Aprender conectando.')}
-            </h2>
+                        'What would you like to learn?',
 
-            <p>
-                ${t(
-                    'Fluent in English and Spanish, with a background in mathematics, data science and finance.',
-                    'Fluidez en inglés y español, con formación en matemáticas, ciencia de datos y finanzas.'
-                )}
-            </p>
+                        '¿Qué te gustaría aprender?'
 
-            <div class="panel"
-                style="line-height:1.9;border-left:5px solid #008b45">
+                    )}
 
-                ${t(
-                    'English–Spanish Interpreting — Immigration Justice Campaign',
-                    'Interpretación inglés–español — Immigration Justice Campaign'
-                )}
+                </h2>
 
-                <br>
+                <p class="section-description">
 
-                ${t(
-                    'Bachelor of Science in Mathematics',
-                    'Licenciatura en Matemáticas'
-                )}
+                    ${t(
 
-                <br>
+                        'Choose the program that matches your goals and take the next step with confidence.',
 
-                ${t(
-                    'Data Science Certificate',
-                    'Certificado en Ciencia de Datos'
-                )}
+                        'Elige el programa que se adapte a tus metas y da el siguiente paso con confianza.'
 
-                <br>
+                    )}
 
-                Securities Industry Essentials - FINRA
+                </p>
 
-                <br>
+                <div class="cards">
 
-                Series 65 — Uniform Investment Adviser Law Examination
+                    ${programCards()}
 
-            </div>
+                </div>
 
-            <p class="muted">
-                ${t(
-                    'Financial education only. No personalized investment advice.',
-                    'Solo educación financiera. No se ofrece asesoría personalizada de inversión.'
-                )}
-            </p>
+            </section>
 
-        </div>
+            <section class="section private-section">
 
+                <div class="private-panel">
 
-        <!-- FOOTER -->
+                    <div>
+
+                        <div class="eyebrow">
+
+                            ${t('PERSONALIZED LEARNING', 'APRENDIZAJE PERSONALIZADO')}
+
+                        </div>
+
+                        <h2>
+
+                            ${t(
+
+                                'Prefer learning one-on-one?',
+
+                                '¿Prefieres aprender individualmente?'
+
+                            )}
+
+                        </h2>
+
+                        <p>
+
+                            ${t(
+
+                                'Private classes offer personalized attention and a learning experience focused on your individual goals.',
+
+                                'Las clases privadas ofrecen atención personalizada y una experiencia enfocada en tus objetivos individuales.'
+
+                            )}
+
+                        </p>
+
+                    </div>
+
+                    <div class="private-action">
+
+                        <strong>${money(config.privatePrice)}</strong>
+
+                        <small>${t('Per private class', 'Por clase privada')}</small>
+
+                        ${button(
+
+                            'private',
+
+                            t('Book a private class', 'Reserva una clase privada'),
+
+                            'yellow'
+
+                        )}
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <section class="section booking" id="book">
+
+                <div class="eyebrow green">
+
+                    ${t('MAKE TIME FOR YOUR FUTURE', 'DEDICA TIEMPO A TU FUTURO')}
+
+                </div>
+
+                <h2 class="section-title">
+
+                    ${t('Your learning schedule', 'Tu horario de aprendizaje')}
+
+                </h2>
+
+                <p class="section-description">
+
+                    ${t(
+
+                        'Explore available sessions and choose the time that works best for you.',
+
+                        'Explora las sesiones disponibles y elige el horario que mejor se adapte a ti.'
+
+                    )}
+
+                </p>
+
+                <div class="panel booking-panel">
+
+                    ${bookingView()}
+
+                </div>
+
+            </section>
+
+            <section class="section instructor-section">
+
+                <div class="eyebrow green">
+
+                    ${t('OUR APPROACH', 'NUESTRO ENFOQUE')}
+
+                </div>
+
+                <h2 class="section-title">
+
+                    ${t(
+
+                        'Learning that goes beyond the classroom.',
+
+                        'Aprendizaje que va más allá del aula.'
+
+                    )}
+
+                </h2>
+
+                <p class="section-description">
+
+                    ${t(
+
+                        'We believe learning should be practical, accessible, engaging, and connected to your everyday life.',
+
+                        'Creemos que el aprendizaje debe ser práctico, accesible, dinámico y conectado con tu vida cotidiana.'
+
+                    )}
+
+                </p>
+
+                <div class="benefits">
+
+                    <article>
+
+                        <span>01</span>
+
+                        <h3>
+
+                            ${t('Practical learning', 'Aprendizaje práctico')}
+
+                        </h3>
+
+                        <p>
+
+                            ${t(
+
+                                'Develop skills you can apply in real-world situations.',
+
+                                'Desarrolla habilidades que puedas aplicar en situaciones reales.'
+
+                            )}
+
+                        </p>
+
+                    </article>
+
+                    <article>
+
+                        <span>02</span>
+
+                        <h3>
+
+                            ${t('Small groups', 'Grupos pequeños')}
+
+                        </h3>
+
+                        <p>
+
+                            ${t(
+
+                                'Enjoy more opportunities to participate and practice.',
+
+                                'Disfruta de más oportunidades para participar y practicar.'
+
+                            )}
+
+                        </p>
+
+                    </article>
+
+                    <article>
+
+                        <span>03</span>
+
+                        <h3>
+
+                            ${t('Flexible learning', 'Aprendizaje flexible')}
+
+                        </h3>
+
+                        <p>
+
+                            ${t(
+
+                                'Choose online sessions that fit your schedule.',
+
+                                'Elige sesiones en línea que se adapten a tu horario.'
+
+                            )}
+
+                        </p>
+
+                    </article>
+
+                </div>
+
+            </section>
+
+        </main>
 
         <footer>
 
-            <div class="row">
+            <div class="footer-content">
 
                 <div>
 
-                    <strong style="font-size:19px">
-                        Hablemos Otro Idioma LLC
-                    </strong>
+                    <h3>Hablemos Otro Idioma LLC</h3>
 
                     <p>
+
                         ${t(
-                            'Learn without borders.',
-                            'Aprende sin fronteras.'
+
+                            'Learn. Connect. Grow.',
+
+                            'Aprende. Conecta. Crece.'
+
                         )}
+
                     </p>
 
                 </div>
 
+                <div class="social-links">
 
-                <!-- SOCIAL MEDIA LINKS -->
+                    ${config.linkedin ? `
 
-                <div class="row social-links">
-
-                    <a
-                        class="social-icon linkedin-icon"
-                        href="https://www.linkedin.com/in/jcarlos-diaznm"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label="LinkedIn"
-                        title="LinkedIn"
-                    >
-
-                        <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            width="24"
-                            height="24"
-                            viewBox="0 0 24 24"
-                            fill="currentColor"
-                            aria-hidden="true"
+                        <a
+                            href="${escapeHTML(config.linkedin)}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="social-icon linkedin-icon"
+                            aria-label="LinkedIn"
                         >
 
-                            <path d="M5.3 7.9a2.2 2.2 0 1 0 0-4.4
-                                     2.2 2.2 0 0 0 0 4.4z
-                                     M3.5 9.5h3.6V21H3.5z
-                                     M9.5 9.5H13v1.6h.1
-                                     c.5-.9 1.7-1.9 3.5-1.9
-                                     3.8 0 4.4 2.5 4.4 5.7
-                                     V21h-3.6v-5.5
-                                     c0-1.3 0-3-1.8-3
-                                     s-2.1 1.4-2.1 2.9V21h-4z"/>
+                            in
 
-                        </svg>
+                        </a>
 
-                    </a>
+                    ` : ''}
 
-                    <a
-                        class="social-icon substack-icon"
-                        href="https://substack.com/@carlosdiazhn"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label="Substack"
-                        title="Substack"
-                    >
+                    ${config.substack ? `
 
-                        <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            width="24"
-                            height="24"
-                            viewBox="0 0 24 24"
-                            fill="currentColor"
-                            aria-hidden="true"
+                        <a
+                            href="${escapeHTML(config.substack)}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="social-icon substack-icon"
+                            aria-label="Substack"
                         >
 
-                            <path d="M2 3h20v2H2z
-                                     M2 7h20v2H2z
-                                     M2 11h20v12l-10-6-10 6z"/>
+                            ≡
 
-                        </svg>
+                        </a>
 
-                    </a>
+                    ` : ''}
 
                 </div>
 
             </div>
 
+            <div class="footer-bottom">
 
-            <button
-                style="background:transparent;
-                       color:#fff;
-                       text-decoration:underline;
-                       padding-left:0"
-                data-a="feedback"
-            >
-                ${t('Leave feedback', 'Enviar comentarios')}
-            </button>
+                © ${new Date().getFullYear()}
 
-            ${feedback ? `
+                Hablemos Otro Idioma LLC.
 
-                <div class="panel">
+                ${t('All rights reserved.', 'Todos los derechos reservados.')}
 
-                    <label>
-                        ${t('Your feedback', 'Tus comentarios')}
-                    </label>
-
-                    <textarea rows="3"></textarea>
-
-                    ${btn(
-                        'sendfeedback',
-                        t('Preview submission', 'Simular envío'),
-                        'yellow full'
-                    )}
-
-                </div>
-
-            ` : ''}
-
-            <p style="font-size:12px">
-                © Hablemos Otro Idioma LLC
-            </p>
+            </div>
 
         </footer>
 
-
-        <!-- MOBILE ENROLLMENT -->
-
         <div class="sticky">
 
-            ${btn(
+            ${button(
+
                 'enroll',
-                t('Enroll now', 'Inscríbete ahora') + ' →',
+
+                t('Start learning today →', 'Comienza a aprender hoy →'),
+
                 'yellow'
+
             )}
 
         </div>
 
     `;
 
-    if (step === 'checkout') {
-
-        r.querySelector('#student-name').value = name;
-
-        r.querySelector('#student-email').value = email;
-
-        r.querySelector('#confirm-enrollment').onclick = e => {
-
-            e.stopPropagation();
-
-            confirmEnrollment();
-
-        };
-    }
-
-    /*
-       Animation failures must never prevent
-       the website from rendering.
-    */
-
-    try {
-
-        initializeVisualAnimations();
-
-    } catch (error) {
-
-        console.warn('Animation initialization:', error);
-
-        restoreVisibleElements();
-    }
+    initializeAnimations();
 }
-
 
 /* ========================================
-   FORM VALIDATION
+   SCROLL-TRIGGERED ANIMATION ENGINE
 ======================================== */
 
-function saveFields() {
+function showElement(element, immediate = false) {
 
-    if (step === 'checkout') {
+    if (!element) return;
 
-        name = r.querySelector('#student-name').value;
+    const key = element.dataset.reveal;
 
-        email = r.querySelector('#student-email').value;
+    revealed.add(key);
 
-        agree = r.querySelector('#policy-agree').checked;
+    observer?.unobserve(element);
 
+    element.classList.remove('reveal-pending');
+
+    if (immediate || motion.matches) {
+
+        element.classList.remove('reveal-playing');
+
+        return;
     }
+
+    element.classList.add('reveal-playing');
+
+    const finish = event => {
+
+        if (event.target !== element) return;
+
+        element.classList.remove('reveal-playing');
+
+        element.removeEventListener(
+
+            'animationend',
+
+            finish
+
+        );
+    };
+
+    element.addEventListener(
+
+        'animationend',
+
+        finish
+
+    );
+
+    setTimeout(() => {
+
+        element.classList.remove('reveal-playing');
+
+    }, 2400);
 }
 
-function confirmEnrollment() {
+function initializeAnimations() {
 
-    saveFields();
+    observer?.disconnect();
 
-    const err = r.querySelector('#checkout-error');
-
-    if (!name.trim()) {
-
-        err.textContent = t(
-            'Please enter your name.',
-            'Introduce tu nombre.'
-        );
-
-        return;
-    }
-
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-
-        err.textContent = t(
-            'Please enter a valid email address.',
-            'Introduce un correo válido.'
-        );
-
-        return;
-    }
-
-    if (!agree) {
-
-        err.textContent = t(
-            'Please accept the cancellation policy.',
-            'Acepta la política de cancelación.'
-        );
-
-        return;
-    }
+    const elements = r.querySelectorAll('[data-reveal]');
 
     if (
-        !sel
-        || count(sel.mode, sel.d, sel.w, sel.i)
-            >= (sel.mode === 'group' ? 5 : 1)
-        || instant(sel.h, sel.d, sel.w) < Date.now()
+
+        motion.matches
+
+        || !('IntersectionObserver' in window)
+
     ) {
 
-        err.textContent = t(
-            'Please select an available session.',
-            'Selecciona una sesión disponible.'
+        elements.forEach(element => {
+
+            showElement(element, true);
+
+        });
+
+        return;
+    }
+
+    observer = new IntersectionObserver(
+
+        entries => {
+
+            entries.forEach(entry => {
+
+                if (
+
+                    entry.isIntersecting
+
+                    && entry.target.isConnected
+
+                ) {
+
+                    showElement(entry.target);
+
+                }
+
+            });
+
+        },
+
+        {
+
+            root: null,
+
+            threshold: 0.08,
+
+            rootMargin: '0px 0px -20px 0px'
+
+        }
+
+    );
+
+    elements.forEach(element => {
+
+        if (revealed.has(element.dataset.reveal)) {
+
+            showElement(element, true);
+
+        } else {
+
+            element.classList.add('reveal-pending');
+
+            observer.observe(element);
+
+        }
+
+    ));
+}
+
+/* ========================================
+   AUTOMATIC CONFETTI
+======================================== */
+
+function celebrate() {
+
+    if (motion.matches) return;
+
+    const box = document.getElementById('celebration');
+
+    if (!box) return;
+
+    const layer = document.createElement('div');
+
+    layer.className = 'confetti';
+
+    layer.setAttribute('aria-hidden', 'true');
+
+    box.appendChild(layer);
+
+    const colors = [
+
+        '#ffdb32',
+
+        '#50ef9b',
+
+        '#ff3876',
+
+        '#5794ff',
+
+        '#ff7518',
+
+        '#c9b5ff',
+
+        '#ffffff'
+
+    ];
+
+    const width = box.clientWidth;
+
+    const height = box.clientHeight;
+
+    for (let i = 0; i < 120; i++) {
+
+        const particle = document.createElement('span');
+
+        particle.className = 'particle';
+
+        const size = 5 + Math.random() * 9;
+
+        const side = i % 2 === 0 ? 1 : -1;
+
+        const x = side === 1 ? 0 : width;
+
+        const y = height * .8;
+
+        const dx = side * width * (
+
+            .15 + Math.random() * .8
+
         );
+
+        const rise = height * (
+
+            .6 + Math.random() * .8
+
+        );
+
+        Object.assign(particle.style, {
+
+            width: `${size}px`,
+
+            height: `${size * 1.4}px`,
+
+            background: colors[i % colors.length],
+
+            borderRadius: i % 4 === 0 ? '50%' : '2px'
+
+        });
+
+        layer.appendChild(particle);
+
+        if (typeof particle.animate === 'function') {
+
+            particle.animate([
+
+                {
+
+                    transform: `translate(${x}px, ${y}px)`,
+
+                    opacity: 1
+
+                },
+
+                {
+
+                    transform: `translate(${x + dx * .5}px, ${y - rise}px) rotate(360deg)`,
+
+                    opacity: 1,
+
+                    offset: .35
+
+                },
+
+                {
+
+                    transform: `translate(${x + dx}px, ${height + 30}px) rotate(900deg)`,
+
+                    opacity: 0
+
+                }
+
+            ], {
+
+                duration: 2200 + Math.random() * 1400,
+
+                delay: Math.random() * 400,
+
+                fill: 'both',
+
+                easing: 'linear'
+
+            });
+
+        }
+
+    }
+
+    setTimeout(() => layer.remove(), 4200);
+}
+
+/* ========================================
+   CLICK EVENTS
+======================================== */
+
+r.addEventListener('click', event => {
+
+    const target = event.target.closest('button');
+
+    if (!target || target.disabled) return;
+
+    if (target.hasAttribute('data-course')) {
+
+        beginEnrollment(+target.dataset.course);
+
+        return;
+    }
+
+    if (target.hasAttribute('data-slot')) {
+
+        selectSession(
+
+            +target.dataset.slot,
+
+            +target.dataset.day
+
+        );
+
+        return;
+    }
+
+    if (target.hasAttribute('data-payment')) {
+
+        payment = target.dataset.payment;
+
+        render();
+
+        return;
+    }
+
+    if (target.hasAttribute('data-wait')) {
+
+        const index = +target.dataset.wait;
+
+        const day = +target.dataset.day;
+
+        wait = {
+
+            index,
+
+            day,
+
+            week,
+
+            hour: times[index],
+
+            subject: schedule[day][index],
+
+            mode: 'group'
+
+        };
+
+        message = '';
+
+        render();
+
+        return;
+    }
+
+    if (target.hasAttribute('data-move')) {
+
+        booking = records[+target.dataset.move];
+
+        if (!booking || booking.status !== 'confirmed') {
+
+            return;
+        }
+
+        moving = true;
+
+        selected = null;
+
+        week = booking.week;
+
+        step = 'calendar';
+
+        render();
+
+        scrollToSection('book');
+
+        return;
+    }
+
+    if (target.hasAttribute('data-cancel')) {
+
+        booking = records[+target.dataset.cancel];
+
+        if (!booking || booking.status !== 'confirmed') {
+
+            return;
+        }
+
+        const remaining = instant(
+
+            booking.hour,
+
+            booking.day,
+
+            booking.week
+
+        ) - Date.now();
+
+        booking.fee = remaining > 86400000
+
+            ? 0
+
+            : booking.price * .5;
+
+        step = 'cancel';
+
+        render();
+
+        scrollToSection('book');
+
+        return;
+    }
+
+    switch (target.dataset.action) {
+
+        case 'language':
+
+            L = L === 'en' ? 'es' : 'en';
+
+            render();
+
+            break;
+
+        case 'programs':
+
+            scrollToSection('program-section');
+
+            break;
+
+        case 'enroll':
+
+            beginEnrollment();
+
+            break;
+
+        case 'private':
+
+            beginEnrollment(null, 'private');
+
+            break;
+
+        case 'manage':
+
+            moving = false;
+
+            step = 'manage';
+
+            message = '';
+
+            render();
+
+            scrollToSection('book');
+
+            break;
+
+        case 'previous':
+
+            week = Math.max(0, week - 1);
+
+            selected = null;
+
+            wait = null;
+
+            render();
+
+            break;
+
+        case 'next':
+
+            week++;
+
+            selected = null;
+
+            wait = null;
+
+            render();
+
+            break;
+
+        case 'continue':
+
+            if (!selected || selected.subject === null) {
+
+                return;
+            }
+
+            step = moving ? 'move' : 'checkout';
+
+            message = '';
+
+            render();
+
+            scrollToSection('book');
+
+            break;
+
+        case 'back':
+
+            step = 'calendar';
+
+            message = '';
+
+            render();
+
+            break;
+
+        case 'send-wait': {
+
+            const input = document.getElementById('wait-email');
+
+            if (!input || !input.value || !input.checkValidity()) {
+
+                input?.reportValidity();
+
+                if (input && !input.value) {
+
+                    input.focus();
+
+                }
+
+                return;
+            }
+
+            wait = null;
+
+            message = t(
+
+                'Demo notification request received. No email will be sent.',
+
+                'Solicitud de demostración recibida. No se enviará ningún correo.'
+
+            );
+
+            render();
+
+            break;
+        }
+
+        case 'confirm-move':
+
+            if (!booking || !selected) return;
+
+            Object.assign(booking, selected);
+
+            moving = false;
+
+            selected = null;
+
+            step = 'moved';
+
+            render();
+
+            scrollToSection('book');
+
+            break;
+
+        case 'confirm-cancel':
+
+            if (!booking) return;
+
+            booking.status = 'cancelled';
+
+            booking.refund = booking.price - booking.fee;
+
+            step = 'manage';
+
+            render();
+
+            scrollToSection('book');
+
+            break;
+    }
+});
+
+/* ========================================
+   INPUT EVENTS
+======================================== */
+
+r.addEventListener('input', event => {
+
+    switch (event.target.id) {
+
+        case 'student-name':
+
+            studentName = event.target.value;
+
+            break;
+
+        case 'student-email':
+
+            studentEmail = event.target.value;
+
+            break;
+
+        case 'policy-agree':
+
+            accepted = event.target.checked;
+
+            break;
+    }
+});
+
+r.addEventListener('change', event => {
+
+    switch (event.target.id) {
+
+        case 'zone':
+
+            zone = event.target.value;
+
+            render();
+
+            break;
+
+        case 'private-subject':
+
+            if (!selected) return;
+
+            selected.subject = event.target.value === ''
+
+                ? null
+
+                : +event.target.value;
+
+            render();
+
+            break;
+
+        case 'policy-agree':
+
+            accepted = event.target.checked;
+
+            break;
+    }
+});
+
+/* ========================================
+   ENROLLMENT FORM
+======================================== */
+
+r.addEventListener('submit', event => {
+
+    if (event.target.id !== 'enrollment-form') return;
+
+    event.preventDefault();
+
+    if (!selected) return;
+
+    if (!studentName.trim()) {
+
+        message = t(
+
+            'Please enter your full name.',
+
+            'Por favor, ingresa tu nombre completo.'
+
+        );
+
+        render();
+
+        return;
+    }
+
+    if (!accepted) {
+
+        message = t(
+
+            'Please accept the cancellation policy.',
+
+            'Acepta la política de cancelación.'
+
+        );
+
+        render();
+
+        return;
+    }
+
+    const capacity = selected.mode === 'group'
+
+        ? config.groupCapacity
+
+        : config.privateCapacity;
+
+    if (
+
+        availability(
+
+            selected.mode,
+
+            selected.day,
+
+            selected.week,
+
+            selected.index
+
+        ) >= capacity
+
+        || instant(
+
+            selected.hour,
+
+            selected.day,
+
+            selected.week
+
+        ) < Date.now()
+
+    ) {
+
+        step = 'calendar';
+
+        selected = null;
+
+        message = t(
+
+            'This session is no longer available.',
+
+            'Esta sesión ya no está disponible.'
+
+        );
+
+        render();
 
         return;
     }
 
     booking = {
-        ...sel,
-        status: 'confirmed',
-        method
+
+        ...selected,
+
+        name: studentName.trim(),
+
+        email: studentEmail.trim(),
+
+        payment,
+
+        status: 'confirmed'
+
     };
 
     records.push(booking);
 
     step = 'confirmed';
 
+    message = '';
+
     render();
+
+    scrollToSection('celebration');
 
     celebrate();
-}
-
+});
 
 /* ========================================
-   EVENT HANDLERS
+   KEYBOARD ACCESSIBILITY
 ======================================== */
 
-r.addEventListener('change', e => {
+r.addEventListener('focusin', event => {
 
-    if (e.target.id === 'private-subject' && sel) {
+    const element = event.target.closest(
 
-        sel.s = e.target.value === 'all'
-            ? null
-            : +e.target.value;
+        '.reveal-pending, .reveal-playing'
 
-        render();
-    }
+    );
 
-    if (e.target.id === 'subject') {
+    if (element) {
 
-        subject = e.target.value;
-        sel = null;
-        msg = '';
-        wait = null;
+        showElement(element, true);
 
-        render();
-    }
-
-    if (e.target.id === 'zone') {
-
-        zone = e.target.value;
-
-        render();
     }
 });
 
-
-r.addEventListener('click', e => {
-
-    const b = e.target.closest('button');
-
-    if (!b || b.disabled) return;
-
-    const d = b.dataset;
-    const a = d.a;
-
-    saveFields();
-
-    if (d.course !== undefined) {
-
-        start(d.course);
-
-        return;
-    }
-
-    if (a === 'enroll') {
-
-        start();
-
-        return;
-    }
-
-    if (a === 'private') {
-
-        start('all', 'private');
-
-        return;
-    }
-
-    if (d.mode) {
-
-        start(subject, d.mode);
-
-        return;
-    }
-
-    if (a === 'lang') {
-
-        L = L === 'en' ? 'es' : 'en';
-    }
-
-    if (a === 'manage') {
-
-        step = 'manage';
-
-        moving = false;
-
-        render();
-
-        jump();
-
-        return;
-    }
-
-    if (d.day !== undefined) {
-
-        day = +d.day;
-        sel = null;
-        msg = '';
-        wait = null;
-    }
-
-    if (a === 'prev' || a === 'next') {
-
-        week = Math.max(
-            0,
-            week + (a === 'next' ? 1 : -1)
-        );
-
-        sel = null;
-        msg = '';
-        wait = null;
-    }
-
-    if (d.slot !== undefined) {
-
-        const i = +d.slot;
-
-        day = +d.date;
-
-        mode = day < 4 ? 'group' : 'private';
-
-        sel = {
-            i,
-            s: mode === 'group'
-                ? schedule[day][i]
-                : moving ? booking.s : null,
-            h: gt[i],
-            d: day,
-            w: week,
-            mode,
-            price: mode === 'group' ? 20 : 40,
-            key: key(mode, day, week, i)
-        };
-
-        msg = '';
-
-        wait = null;
-    }
-
-    if (d.wait !== undefined) {
-
-        const i = +d.wait;
-
-        const dd = +d.date;
-
-        wait = {
-            i,
-            s: schedule[dd][i],
-            h: gt[i],
-            d: dd,
-            w: week,
-            mode: 'group'
-        };
-
-        msg = '';
-    }
-
-    if (a === 'sendwait') {
-
-        const f = r.querySelector('#waitemail');
-
-        if (f.value && f.checkValidity()) {
-
-            wait = null;
-
-            msg = t(
-                'Notification request simulated for this session. No email was sent.',
-                'Solicitud de aviso simulada para esta sesión. No se envió correo.'
-            );
-
-        } else {
-
-            msg = t(
-                'Enter a valid email.',
-                'Introduce un correo válido.'
-            );
-        }
-    }
-
-    if (a === 'continue' && sel && sel.s !== null) {
-
-        step = moving ? 'move' : 'checkout';
-
-        agree = false;
-
-        msg = '';
-    }
-
-    if (a === 'back') {
-
-        step = 'calendar';
-    }
-
-    if (d.pay) {
-
-        method = d.pay;
-    }
-
-    if (d.move !== undefined) {
-
-        booking = records[+d.move];
-
-        mode = booking.mode;
-
-        subject = String(booking.s);
-
-        day = booking.d;
-
-        week = booking.w;
-
-        sel = null;
-
-        moving = true;
-
-        step = 'calendar';
-
-        msg = '';
-    }
-
-    if (a === 'confirmmove') {
-
-        if (
-            count(mode, sel.d, sel.w, sel.i)
-                >= (mode === 'group' ? 5 : 1)
-            || instant(sel.h, sel.d, sel.w) < Date.now()
-        ) {
-
-            step = 'calendar';
-
-            sel = null;
-
-            msg = t(
-                'Session unavailable.',
-                'Sesión no disponible.'
-            );
-
-        } else {
-
-            Object.assign(booking, sel);
-
-            moving = false;
-
-            step = 'moved';
-        }
-    }
-
-    if (d.cancel !== undefined) {
-
-        booking = records[+d.cancel];
-
-        booking.fee =
-            instant(booking.h, booking.d, booking.w)
-            - Date.now() <= 86400000
-                ? booking.price / 2
-                : 0;
-
-        step = 'cancel';
-    }
-
-    if (a === 'confirmcancel') {
-
-        booking.status = 'cancelled';
-
-        booking.refund = booking.price - booking.fee;
-
-        step = 'manage';
-    }
-
-    if (a === 'feedback') {
-
-        feedback = !feedback;
-    }
-
-    if (a === 'sendfeedback') {
-
-        feedback = false;
-
-        alert(t(
-            'Feedback simulated.',
-            'Comentarios simulados.'
-        ));
-    }
-
-    render();
-
-    if ([
-        'continue',
-        'confirmmove',
-        'confirmcancel'
-    ].includes(a)) {
-
-        jump();
-    }
-
-});
-
-
 /* ========================================
-   DYNAMIC WEBSITE ANIMATION ENGINE
-
-   Independent CSS keyframes.
-   IntersectionObserver viewport detection.
-   Individual program card reveals.
-   Staggered calendar tile animation.
-   Desktop and mobile support.
+   REDUCED MOTION SUPPORT
 ======================================== */
 
-const animationState = {
+function updateMotionPreference() {
 
-    observer: null,
+    if (motion.matches) {
 
-    revealedPrograms: new Set(),
+        observer?.disconnect();
 
-    revealedCalendarRows: new Set(),
+        r.querySelectorAll('[data-reveal]')
 
-    calendarSignature: '',
+            .forEach(element => {
 
-    calendarPresent: false,
-
-    generation: 0
-
-};
-
-const reducedMotion = window.matchMedia(
-    '(prefers-reduced-motion: reduce)'
-);
-
-
-/* ========================================
-   INSTALL ANIMATION STYLES
-
-   These styles are automatically added
-   by JavaScript. No CSS editing required.
-======================================== */
-
-function installAnimationStyles() {
-
-    if (document.getElementById('hoi-dynamic-styles')) {
-
-        return;
-    }
-
-    const style = document.createElement('style');
-
-    style.id = 'hoi-dynamic-styles';
-
-    style.textContent = `
-
-        @keyframes hoiProgramEntrance {
-
-            0% {
-
-                opacity: 0;
-
-                transform: translateY(36px);
-            }
-
-            100% {
-
-                opacity: 1;
-
-                transform: translateY(0);
-            }
-        }
-
-
-        @keyframes hoiCubeEntrance {
-
-            0% {
-
-                opacity: 0;
-
-                transform:
-                    translate3d(-90px, 0, 0)
-                    rotateY(-70deg)
-                    scale(.82);
-            }
-
-            65% {
-
-                opacity: 1;
-
-                transform:
-                    translate3d(7px, 0, 0)
-                    rotateY(12deg)
-                    scale(1.02);
-            }
-
-            100% {
-
-                opacity: 1;
-
-                transform:
-                    translate3d(0, 0, 0)
-                    rotateY(0deg)
-                    scale(1);
-            }
-        }
-
-
-        #hoi10 .hoi-program-waiting {
-
-            opacity: 0;
-        }
-
-
-        #hoi10 .hoi-program-entering {
-
-            animation-name: hoiProgramEntrance;
-
-            animation-duration: 1.1s;
-
-            animation-timing-function:
-                cubic-bezier(.22,.61,.36,1);
-
-            animation-delay: var(--hoi-delay, 0ms);
-
-            animation-fill-mode: both;
-        }
-
-
-        #hoi10 #book .week-grid {
-
-            perspective: 1200px;
-        }
-
-
-        #hoi10 #book .week-grid > .hoi-cube-waiting {
-
-            opacity: 0;
-        }
-
-
-        #hoi10 #book .week-grid > .hoi-cube-entering {
-
-            transform-origin: left center;
-
-            backface-visibility: visible;
-
-            animation-name: hoiCubeEntrance;
-
-            animation-duration: 1.15s;
-
-            animation-timing-function:
-                cubic-bezier(.22,.61,.36,1);
-
-            animation-delay: var(--hoi-delay, 0ms);
-
-            animation-fill-mode: both;
-        }
-
-
-        @media (prefers-reduced-motion: reduce) {
-
-            #hoi10 .hoi-program-waiting,
-
-            #hoi10 .hoi-program-entering,
-
-            #hoi10 #book .week-grid > .hoi-cube-waiting,
-
-            #hoi10 #book .week-grid > .hoi-cube-entering {
-
-                animation: none !important;
-
-                opacity: 1 !important;
-
-                transform: none !important;
-            }
-        }
-
-    `;
-
-    document.head.appendChild(style);
-}
-
-
-/* ========================================
-   SAFE ANIMATION CLEANUP
-======================================== */
-
-function restoreVisibleElements() {
-
-    if (animationState.observer) {
-
-        animationState.observer.disconnect();
-
-        animationState.observer = null;
-    }
-
-    r.querySelectorAll(
-        '.hoi-program-waiting,' +
-        '.hoi-program-entering,' +
-        '.hoi-cube-waiting,' +
-        '.hoi-cube-entering'
-    ).forEach(el => {
-
-        el.classList.remove(
-            'hoi-program-waiting',
-            'hoi-program-entering',
-            'hoi-cube-waiting',
-            'hoi-cube-entering'
-        );
-
-        el.style.removeProperty('--hoi-delay');
-    });
-}
-
-
-/* ========================================
-   PLAY INDIVIDUAL ELEMENT ANIMATION
-======================================== */
-
-function playEntrance(
-    el,
-    waitingClass,
-    enteringClass,
-    delay = 0
-) {
-
-    if (!el || !el.isConnected) return;
-
-    el.style.setProperty(
-        '--hoi-delay',
-        `${delay}ms`
-    );
-
-    el.classList.remove(waitingClass);
-
-    el.classList.add(enteringClass);
-
-    function finish() {
-
-        if (!el.isConnected) return;
-
-        el.classList.remove(
-            waitingClass,
-            enteringClass
-        );
-
-        el.style.removeProperty('--hoi-delay');
-    }
-
-    el.addEventListener(
-        'animationend',
-        finish,
-        { once: true }
-    );
-
-    /*
-       Fallback cleanup ensures that content
-       remains visible even if an animation
-       event is interrupted.
-    */
-
-    setTimeout(finish, 1800 + delay);
-}
-
-
-/* ========================================
-   PROGRAM HEADING AND CARD REVEALS
-======================================== */
-
-function revealProgram(el) {
-
-    if (!el || !el.isConnected) return;
-
-    const id = el.dataset.hoiProgram;
-
-    if (animationState.revealedPrograms.has(id)) {
-
-        el.classList.remove('hoi-program-waiting');
-
-        return;
-    }
-
-    animationState.revealedPrograms.add(id);
-
-    const index = Number(
-        el.dataset.hoiProgramIndex || 0
-    );
-
-    const delay = window.innerWidth > 600
-        ? index * 130
-        : 0;
-
-    playEntrance(
-        el,
-        'hoi-program-waiting',
-        'hoi-program-entering',
-        delay
-    );
-}
-
-
-/* ========================================
-   RUBIK'S CUBE CALENDAR REVEALS
-
-   Each calendar row is revealed when
-   that row enters the viewport.
-
-   The seven tiles in each row slide
-   from left to right in sequence.
-======================================== */
-
-function revealCalendarRow(grid, rowIndex) {
-
-    if (!grid || !grid.isConnected) return;
-
-    if (animationState.revealedCalendarRows.has(rowIndex)) {
-
-        return;
-    }
-
-    animationState.revealedCalendarRows.add(rowIndex);
-
-    const tiles = Array.from(grid.children);
-
-    const first = rowIndex * 7;
-
-    const rowTiles = tiles.slice(first, first + 7);
-
-    rowTiles.forEach((tile, column) => {
-
-        playEntrance(
-            tile,
-            'hoi-cube-waiting',
-            'hoi-cube-entering',
-            column * 115
-        );
-
-    });
-}
-
-
-/* ========================================
-   INITIALIZE VIEWPORT OBSERVATION
-======================================== */
-
-function initializeVisualAnimations() {
-
-    installAnimationStyles();
-
-    animationState.generation++;
-
-    const currentGeneration = animationState.generation;
-
-    if (animationState.observer) {
-
-        animationState.observer.disconnect();
-    }
-
-    if (
-        reducedMotion.matches ||
-        !('IntersectionObserver' in window)
-    ) {
-
-        restoreVisibleElements();
-
-        return;
-    }
-
-    const grid = r.querySelector('#book .week-grid');
-
-    const programs = Array.from(
-        r.querySelectorAll(
-            '#program-heading, #program-section .course'
-        )
-    );
-
-    if (!grid) {
-
-        animationState.calendarPresent = false;
-
-        animationState.revealedCalendarRows.clear();
-    }
-
-    const signature = [
-        week,
-        zone,
-        L,
-        moving
-    ].join('|');
-
-    if (grid) {
-
-        if (
-            !animationState.calendarPresent ||
-            animationState.calendarSignature !== signature
-        ) {
-
-            animationState.revealedCalendarRows.clear();
-
-            animationState.calendarSignature = signature;
-        }
-
-        animationState.calendarPresent = true;
-    }
-
-
-    /* CREATE A NEW OBSERVER FOR CURRENT DOM */
-
-    const observer = new IntersectionObserver(
-        entries => {
-
-            if (
-                currentGeneration !== animationState.generation
-            ) {
-
-                observer.disconnect();
-
-                return;
-            }
-
-            entries.forEach(entry => {
-
-                if (
-                    !entry.isIntersecting ||
-                    !entry.target.isConnected
-                ) {
-
-                    return;
-                }
-
-                const el = entry.target;
-
-                try {
-
-                    if (
-                        el.dataset.hoiProgram !== undefined
-                    ) {
-
-                        revealProgram(el);
-
-                    } else if (
-                        el.dataset.hoiCalendarRow !== undefined
-                    ) {
-
-                        revealCalendarRow(
-                            el.closest('.week-grid'),
-                            Number(el.dataset.hoiCalendarRow)
-                        );
-                    }
-
-                    observer.unobserve(el);
-
-                } catch (error) {
-
-                    console.warn(
-                        'Animation error:',
-                        error
-                    );
-
-                    restoreVisibleElements();
-                }
+                showElement(element, true);
 
             });
-
-        },
-        {
-
-            root: null,
-
-            rootMargin: '0px 0px -15px 0px',
-
-            threshold: 0.08
-
-        }
-    );
-
-    animationState.observer = observer;
-
-
-    /* REGISTER PROGRAM HEADING AND CARDS */
-
-    programs.forEach((el, index) => {
-
-        const id = `program-${index}`;
-
-        el.dataset.hoiProgram = id;
-
-        el.dataset.hoiProgramIndex = index;
-
-        if (
-            animationState.revealedPrograms.has(id)
-        ) {
-
-            return;
-        }
-
-        el.classList.add('hoi-program-waiting');
-
-        observer.observe(el);
-
-    });
-
-
-    /* REGISTER CALENDAR ROWS */
-
-    if (grid) {
-
-        const tiles = Array.from(grid.children);
-
-        const totalRows = Math.ceil(tiles.length / 7);
-
-        for (let row = 0; row < totalRows; row++) {
-
-            if (
-                animationState.revealedCalendarRows.has(row)
-            ) {
-
-                continue;
-            }
-
-            const first = row * 7;
-
-            const rowTiles = tiles.slice(first, first + 7);
-
-            rowTiles.forEach(tile => {
-
-                tile.classList.add('hoi-cube-waiting');
-
-            });
-
-            /*
-               Observe the first tile of each row.
-               The observer detects its actual position
-               without relying on the entire grid.
-            */
-
-            const trigger = rowTiles[0];
-
-            if (trigger) {
-
-                trigger.dataset.hoiCalendarRow = row;
-
-                observer.observe(trigger);
-            }
-        }
-    }
-}
-
-
-/* ========================================
-   ACCESSIBILITY AND KEYBOARD SAFETY
-======================================== */
-
-r.addEventListener('focusin', e => {
-
-    const program = e.target.closest(
-        '.hoi-program-waiting'
-    );
-
-    if (program) {
-
-        revealProgram(program);
-    }
-
-    const tile = e.target.closest(
-        '.hoi-cube-waiting'
-    );
-
-    if (tile) {
-
-        const grid = tile.closest('.week-grid');
-
-        if (grid) {
-
-            const index = Array.from(
-                grid.children
-            ).indexOf(tile);
-
-            if (index >= 0) {
-
-                revealCalendarRow(
-                    grid,
-                    Math.floor(index / 7)
-                );
-            }
-        }
-    }
-});
-
-function handleMotionPreference() {
-
-    if (reducedMotion.matches) {
-
-        restoreVisibleElements();
 
     } else {
 
-        initializeVisualAnimations();
+        initializeAnimations();
+
     }
 }
 
-if (
-    typeof reducedMotion.addEventListener === 'function'
-) {
+if (typeof motion.addEventListener === 'function') {
 
-    reducedMotion.addEventListener(
+    motion.addEventListener(
+
         'change',
-        handleMotionPreference
+
+        updateMotionPreference
+
     );
 
-} else if (
-    typeof reducedMotion.addListener === 'function'
-) {
+} else if (typeof motion.addListener === 'function') {
 
-    reducedMotion.addListener(
-        handleMotionPreference
-    );
+    motion.addListener(updateMotionPreference);
+
 }
 
-
 /* ========================================
-   INITIALIZE COMPLETE WEBSITE
+   INITIALIZE WEBSITE
 ======================================== */
 
-start('all', 'group', false);
-
-
-/* ========================================
-   END OF SCRIPT
-   HABLEMOS OTRO IDIOMA LLC
-======================================== */
+render();
