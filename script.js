@@ -29,6 +29,11 @@ const names = () => [
     t('Financial Education', 'Educación financiera')
 ];
 
+
+/* ========================================
+   CLASS SCHEDULE
+======================================== */
+
 const gt = [
     '08:30',
     '10:00',
@@ -61,13 +66,18 @@ anchor.setDate(
 );
 
 function date(d, w = week) {
+
     let n = new Date(anchor);
+
     n.setDate(n.getDate() + 7 * w + d);
+
     return n;
 }
 
 function instant(h, d, w) {
+
     let n = date(d, w);
+
     let [a, b] = h.split(':').map(Number);
 
     let target = Date.UTC(
@@ -81,6 +91,7 @@ function instant(h, d, w) {
     let u = target;
 
     for (let i = 0; i < 3; i++) {
+
         let p = Object.fromEntries(
             new Intl.DateTimeFormat('en-US', {
                 timeZone: 'America/Denver',
@@ -108,6 +119,7 @@ function instant(h, d, w) {
 }
 
 function time(h, d, w = week) {
+
     let u = instant(h, d, w);
 
     let f = new Intl.DateTimeFormat('en-GB', {
@@ -123,10 +135,12 @@ function time(h, d, w = week) {
 }
 
 function key(m, d, w, i) {
+
     return [m, d, w, i].join('-');
 }
 
 function count(m, d, w, i) {
+
     const initial = m === 'private'
         ? ((i + d + w) % 5 === 1 ? 1 : 0)
         : [0, 1, 3, 5, 0][(i + d + w) % 5];
@@ -138,6 +152,7 @@ function count(m, d, w, i) {
 }
 
 function summary(b) {
+
     return names()[b.s]
         + (
             b.s === 2 && b.mode === 'group'
@@ -160,12 +175,14 @@ function summary(b) {
 }
 
 function jump() {
+
     r.querySelector('#book')?.scrollIntoView({
         block: 'start'
     });
 }
 
 function start(s = 'all', m = 'group', scroll = true) {
+
     subject = String(s);
     mode = m;
     day = m === 'group' ? 0 : 4;
@@ -434,6 +451,7 @@ function calendar() {
         Array.from({ length: 7 }, (_, d) => {
 
             if (d === 6) {
+
                 return `
                     <div class="week-closed">
                         ${i === 0 ? t('Closed', 'Cerrado') : '—'}
@@ -492,7 +510,9 @@ function calendar() {
                         data-date="${d}"
                         ${disabled ? 'disabled' : ''}
                     >
+
                         <b>${time(h, d)}</b>
+
                         <small>${label}</small>
 
                         ${
@@ -601,10 +621,15 @@ function calendar() {
         </div>
 
         <div class="week-scroll">
+
             <div class="week-grid">
+
                 ${headers}
+
                 ${tiles}
+
             </div>
+
         </div>
 
         <div class="muted">
@@ -618,6 +643,7 @@ function calendar() {
         ${msg ? `<div class="notice">${msg}</div>` : ''}
 
         ${wait ? `
+
             <div class="notice">
 
                 <b>${summary(wait)}</b>
@@ -664,6 +690,7 @@ function calendar() {
 function checkout() {
 
     return `
+
         ${btn('back', t('← Calendar', '← Calendario'))}
 
         <h2 style="margin-top:16px">
@@ -751,8 +778,11 @@ function checkout() {
         </label>
 
         <div class="row">
+
             <b>Total</b>
+
             <strong class="total">$${sel.price}.00</strong>
+
         </div>
 
         <div class="error"
@@ -790,12 +820,15 @@ function bookingView() {
     switch (step) {
 
         case 'calendar':
+
             return calendar();
 
         case 'checkout':
+
             return checkout();
 
         case 'confirmed':
+
             return `
                 <div class="success" id="celebration">
 
@@ -839,6 +872,7 @@ function bookingView() {
             `;
 
         case 'manage':
+
             return `
                 <h2>
                     ${t('My bookings', 'Mis reservas')}
@@ -900,6 +934,7 @@ function bookingView() {
             `;
 
         case 'move':
+
             return `
                 <h2>
                     ${t('Review new session', 'Revisar nueva sesión')}
@@ -934,6 +969,7 @@ function bookingView() {
             `;
 
         case 'moved':
+
             return `
                 <div class="success">
 
@@ -958,6 +994,7 @@ function bookingView() {
             `;
 
         case 'cancel':
+
             return `
                 <h2>
                     ${t('Cancel your reservation', 'Cancelar tu reserva')}
@@ -1045,6 +1082,7 @@ function youtubePlayer(playlistId, title, language) {
                                 height="38"
                                 aria-hidden="true"
                             >
+
                                 <rect
                                     width="68"
                                     height="48"
@@ -1081,6 +1119,7 @@ function youtubePlayer(playlistId, title, language) {
 function programVideos(i) {
 
     if (i === 0) {
+
         return youtubePlayer(
             youtubePlaylists.conversationalSpanish,
             "Learn Spanish",
@@ -1089,6 +1128,7 @@ function programVideos(i) {
     }
 
     if (i === 1) {
+
         return youtubePlayer(
             youtubePlaylists.conversationalEnglish,
             "Aprende Inglés",
@@ -1097,6 +1137,7 @@ function programVideos(i) {
     }
 
     if (i === 2) {
+
         return L === "en"
             ? youtubePlayer(
                 youtubePlaylists.financeEnglish,
@@ -1173,6 +1214,8 @@ function render() {
         </header>
 
 
+        <!-- HERO -->
+
         <div class="hero">
 
             <div>
@@ -1205,37 +1248,60 @@ function render() {
             </div>
 
             <div class="art">
+
                 <div class="bubble">¡Hablemos!</div>
+
                 <div class="bubble english">Let's talk.</div>
+
                 <div class="bubble finance">↗ Money & life.</div>
+
             </div>
 
         </div>
 
+
+        <!-- METRICS -->
 
         <div class="metrics">
 
             <div>
+
                 <b>5:1</b>
-                <small>${t('Small groups', 'Grupos pequeños')}</small>
+
+                <small>
+                    ${t('Small groups', 'Grupos pequeños')}
+                </small>
+
             </div>
 
             <div>
+
                 <b>60 min</b>
-                <small>${t('Live classes', 'Clases en vivo')}</small>
+
+                <small>
+                    ${t('Live classes', 'Clases en vivo')}
+                </small>
+
             </div>
 
             <div>
+
                 <b>$20</b>
-                <small>${t('Per person', 'Por persona')}</small>
+
+                <small>
+                    ${t('Per person', 'Por persona')}
+                </small>
+
             </div>
 
         </div>
 
 
-        <div class="section">
+        <!-- PROGRAMS -->
 
-            <h2>
+        <div class="section" id="program-section">
+
+            <h2 id="program-heading">
                 ${t(
                     'What would you like to learn?',
                     '¿Qué quieres aprender?'
@@ -1280,6 +1346,8 @@ function render() {
         </div>
 
 
+        <!-- PRIVATE CLASSES -->
+
         <div class="section private-section">
 
             <div class="panel row">
@@ -1315,6 +1383,8 @@ function render() {
         </div>
 
 
+        <!-- ENROLLMENT -->
+
         <div class="section booking" id="book">
 
             <h2>
@@ -1322,11 +1392,15 @@ function render() {
             </h2>
 
             <div class="panel">
+
                 ${bookingView()}
+
             </div>
 
         </div>
 
+
+        <!-- INSTRUCTOR -->
 
         <div class="section">
 
@@ -1386,6 +1460,8 @@ function render() {
 
         </div>
 
+
+        <!-- FOOTER -->
 
         <footer>
 
@@ -1516,6 +1592,8 @@ function render() {
         </footer>
 
 
+        <!-- MOBILE ENROLLMENT -->
+
         <div class="sticky">
 
             ${btn(
@@ -1542,6 +1620,8 @@ function render() {
 
         };
     }
+
+    initializeVisualAnimations();
 }
 
 
@@ -1925,147 +2005,393 @@ r.addEventListener('click', e => {
 
 
 /* ========================================
-   INITIALIZE WEBSITE
-======================================== */
-
-
-/* ========================================
-   SCROLL-TRIGGERED WEBSITE ANIMATIONS
+   WEBSITE ANIMATION ENGINE
 ======================================== */
 
 let programsAnimated = false;
+
 let lastCalendarSignature = '';
 
-let revealObserver = null;
+let animationFrame = null;
 
-function initializeVisualAnimations() {
+let calendarWasPresent = false;
 
-    if (revealObserver) {
-        revealObserver.disconnect();
+
+/* ========================================
+   VIEWPORT DETECTION
+======================================== */
+
+function isInViewport(element) {
+
+    if (!element || !element.isConnected) {
+
+        return false;
     }
 
-    const programs = r.querySelector('.cards')
-        ?.closest('.section');
+    const bounds = element.getBoundingClientRect();
 
-    const calendarGrid = r.querySelector(
-        '#book .week-grid'
+    const viewportHeight =
+        window.innerHeight ||
+        document.documentElement.clientHeight;
+
+    return (
+        bounds.top < viewportHeight * 0.90
+        && bounds.bottom > 0
     );
+}
 
-    if (!('IntersectionObserver' in window)) {
+
+/* ========================================
+   DIRECT BROWSER ANIMATION
+======================================== */
+
+function animateElement(element, frames, options) {
+
+    if (!element || !element.isConnected) {
+
         return;
     }
 
-    revealObserver = new IntersectionObserver(
-        entries => {
+    if (typeof element.animate === 'function') {
 
-            entries.forEach(entry => {
+        try {
 
-                if (!entry.isIntersecting) return;
-
-                const element = entry.target;
-
-                element.classList.remove(
-                    'reveal-pending'
-                );
-
-                element.classList.add(
-                    'reveal-visible'
-                );
-
-                if (
-                    element.classList.contains(
-                        'program-reveal'
-                    )
-                ) {
-                    programsAnimated = true;
-                }
-
-                if (
-                    element.classList.contains(
-                        'week-grid'
-                    )
-                ) {
-                    lastCalendarSignature =
-                        element.dataset.animationSignature;
-                }
-
-                revealObserver.unobserve(element);
-
+            element.animate(frames, {
+                ...options,
+                fill: 'backwards'
             });
 
+            return;
+
+        } catch (error) {
+
+            console.warn(
+                'Using animation fallback:',
+                error
+            );
+        }
+    }
+
+
+    /* FALLBACK FOR OLDER BROWSERS */
+
+    const first = frames[0];
+
+    const last = frames[frames.length - 1];
+
+    element.style.transition = 'none';
+
+    element.style.opacity = String(first.opacity);
+
+    element.style.transform = first.transform;
+
+    requestAnimationFrame(() => {
+
+        requestAnimationFrame(() => {
+
+            if (!element.isConnected) return;
+
+            element.style.transition =
+                `opacity ${options.duration}ms ease-out, ` +
+                `transform ${options.duration}ms ease-out`;
+
+            setTimeout(() => {
+
+                if (!element.isConnected) return;
+
+                element.style.opacity =
+                    String(last.opacity);
+
+                element.style.transform =
+                    last.transform;
+
+                setTimeout(() => {
+
+                    element.style.removeProperty('transition');
+
+                    element.style.removeProperty('opacity');
+
+                    element.style.removeProperty('transform');
+
+                }, options.duration + 50);
+
+            }, options.delay || 0);
+
+        });
+
+    });
+}
+
+
+/* ========================================
+   PROGRAM HEADING AND TILE ANIMATIONS
+======================================== */
+
+function animatePrograms() {
+
+    if (programsAnimated) return;
+
+    const section = r.querySelector('#program-section');
+
+    const heading = r.querySelector('#program-heading');
+
+    const cards = section?.querySelectorAll('.course');
+
+    if (!section || !heading || !cards?.length) {
+
+        return;
+    }
+
+    if (!isInViewport(heading)) {
+
+        return;
+    }
+
+    programsAnimated = true;
+
+    const fadeFrames = [
+        {
+            opacity: 0,
+            transform: 'translateY(30px)'
         },
         {
-            threshold: 0.08
+            opacity: 1,
+            transform: 'translateY(0px)'
+        }
+    ];
+
+    animateElement(
+        heading,
+        fadeFrames,
+        {
+            duration: 900,
+            easing: 'ease-out'
         }
     );
 
-    /* PROGRAM SECTION */
+    cards.forEach((card, index) => {
 
-    if (programs && !programsAnimated) {
-
-        programs.classList.add(
-            'program-reveal',
-            'reveal-pending'
+        animateElement(
+            card,
+            fadeFrames,
+            {
+                duration: 1100,
+                delay: 200 + index * 250,
+                easing: 'cubic-bezier(.22,.61,.36,1)'
+            }
         );
 
-        revealObserver.observe(programs);
-    }
-
-    /* WEEKLY CALENDAR */
-
-    if (calendarGrid) {
-
-        const signature = [
-            week,
-            zone,
-            L,
-            moving
-        ].join('|');
-
-        if (signature !== lastCalendarSignature) {
-
-            calendarGrid.dataset.animationSignature =
-                signature;
-
-            Array.from(calendarGrid.children)
-                .forEach((tile, index) => {
-
-                    const column = index % 7;
-
-                    const row = Math.floor(index / 7);
-
-                    const delay =
-                        column * 85 + row * 35;
-
-                    tile.style.setProperty(
-                        '--cube-delay',
-                        `${delay}ms`
-                    );
-
-                });
-
-            calendarGrid.classList.add(
-                'reveal-pending'
-            );
-
-            revealObserver.observe(calendarGrid);
-        }
-    }
+    });
 }
 
-/* Preserve the original rendering function */
 
-const originalRender = render;
+/* ========================================
+   RUBIK'S CUBE CALENDAR ANIMATION
+======================================== */
 
-render = function () {
+function animateCalendar() {
 
-    originalRender();
+    const grid = r.querySelector('#book .week-grid');
 
-    initializeVisualAnimations();
+    if (!grid) {
 
-};
+        calendarWasPresent = false;
 
-/* INITIALIZE WEBSITE */
+        return;
+    }
+
+    const signature = [
+        week,
+        zone,
+        L,
+        moving
+    ].join('|');
+
+    if (
+        calendarWasPresent
+        && signature === lastCalendarSignature
+    ) {
+
+        return;
+    }
+
+    if (!isInViewport(grid)) {
+
+        return;
+    }
+
+    lastCalendarSignature = signature;
+
+    calendarWasPresent = true;
+
+    grid.style.perspective = '1100px';
+
+    const tiles = Array.from(grid.children);
+
+    tiles.forEach((tile, index) => {
+
+        const column = index % 7;
+
+        const row = Math.floor(index / 7);
+
+        tile.style.transformOrigin = 'left center';
+
+        const cubeFrames = [
+
+            {
+                opacity: 0,
+                transform:
+                    'translateX(-100px) ' +
+                    'rotateY(-85deg) ' +
+                    'scale(.85)',
+                offset: 0
+            },
+
+            {
+                opacity: 1,
+                transform:
+                    'translateX(8px) ' +
+                    'rotateY(12deg) ' +
+                    'scale(1)',
+                offset: 0.75
+            },
+
+            {
+                opacity: 1,
+                transform:
+                    'translateX(0px) ' +
+                    'rotateY(0deg) ' +
+                    'scale(1)',
+                offset: 1
+            }
+
+        ];
+
+        animateElement(
+            tile,
+            cubeFrames,
+            {
+                duration: 1000,
+                delay: column * 120 + row * 45,
+                easing: 'cubic-bezier(.22,.61,.36,1)'
+            }
+        );
+
+    });
+}
+
+
+/* ========================================
+   SCROLL-TRIGGERED ANIMATIONS
+======================================== */
+
+function checkVisualAnimations() {
+
+    if (
+        window.matchMedia(
+            '(prefers-reduced-motion: reduce)'
+        ).matches
+    ) {
+
+        return;
+    }
+
+    animatePrograms();
+
+    animateCalendar();
+}
+
+function scheduleVisualAnimations() {
+
+    if (animationFrame !== null) {
+
+        return;
+    }
+
+    animationFrame = requestAnimationFrame(() => {
+
+        animationFrame = null;
+
+        checkVisualAnimations();
+
+    });
+}
+
+
+/* ========================================
+   INITIALIZE ANIMATIONS AFTER RENDERING
+======================================== */
+
+function initializeVisualAnimations() {
+
+    const grid = r.querySelector('#book .week-grid');
+
+    if (!grid) {
+
+        calendarWasPresent = false;
+    }
+
+    requestAnimationFrame(() => {
+
+        requestAnimationFrame(() => {
+
+            scheduleVisualAnimations();
+
+        });
+
+    });
+}
+
+
+/* ========================================
+   DESKTOP AND MOBILE ANIMATION LISTENERS
+======================================== */
+
+window.addEventListener(
+    'scroll',
+    scheduleVisualAnimations,
+    { passive: true }
+);
+
+document.addEventListener(
+    'scroll',
+    scheduleVisualAnimations,
+    {
+        passive: true,
+        capture: true
+    }
+);
+
+window.addEventListener(
+    'resize',
+    scheduleVisualAnimations
+);
+
+window.addEventListener(
+    'orientationchange',
+    scheduleVisualAnimations
+);
+
+window.addEventListener(
+    'load',
+    scheduleVisualAnimations
+);
+
+window.addEventListener(
+    'pageshow',
+    scheduleVisualAnimations
+);
+
+
+/* ========================================
+   INITIALIZE WEBSITE
+======================================== */
 
 start('all', 'group', false);
 
+scheduleVisualAnimations();
+
+
+/* ========================================
+   END OF SCRIPT
+======================================== */
