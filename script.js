@@ -1928,4 +1928,144 @@ r.addEventListener('click', e => {
    INITIALIZE WEBSITE
 ======================================== */
 
+
+/* ========================================
+   SCROLL-TRIGGERED WEBSITE ANIMATIONS
+======================================== */
+
+let programsAnimated = false;
+let lastCalendarSignature = '';
+
+let revealObserver = null;
+
+function initializeVisualAnimations() {
+
+    if (revealObserver) {
+        revealObserver.disconnect();
+    }
+
+    const programs = r.querySelector('.cards')
+        ?.closest('.section');
+
+    const calendarGrid = r.querySelector(
+        '#book .week-grid'
+    );
+
+    if (!('IntersectionObserver' in window)) {
+        return;
+    }
+
+    revealObserver = new IntersectionObserver(
+        entries => {
+
+            entries.forEach(entry => {
+
+                if (!entry.isIntersecting) return;
+
+                const element = entry.target;
+
+                element.classList.remove(
+                    'reveal-pending'
+                );
+
+                element.classList.add(
+                    'reveal-visible'
+                );
+
+                if (
+                    element.classList.contains(
+                        'program-reveal'
+                    )
+                ) {
+                    programsAnimated = true;
+                }
+
+                if (
+                    element.classList.contains(
+                        'week-grid'
+                    )
+                ) {
+                    lastCalendarSignature =
+                        element.dataset.animationSignature;
+                }
+
+                revealObserver.unobserve(element);
+
+            });
+
+        },
+        {
+            threshold: 0.08
+        }
+    );
+
+    /* PROGRAM SECTION */
+
+    if (programs && !programsAnimated) {
+
+        programs.classList.add(
+            'program-reveal',
+            'reveal-pending'
+        );
+
+        revealObserver.observe(programs);
+    }
+
+    /* WEEKLY CALENDAR */
+
+    if (calendarGrid) {
+
+        const signature = [
+            week,
+            zone,
+            L,
+            moving
+        ].join('|');
+
+        if (signature !== lastCalendarSignature) {
+
+            calendarGrid.dataset.animationSignature =
+                signature;
+
+            Array.from(calendarGrid.children)
+                .forEach((tile, index) => {
+
+                    const column = index % 7;
+
+                    const row = Math.floor(index / 7);
+
+                    const delay =
+                        column * 85 + row * 35;
+
+                    tile.style.setProperty(
+                        '--cube-delay',
+                        `${delay}ms`
+                    );
+
+                });
+
+            calendarGrid.classList.add(
+                'reveal-pending'
+            );
+
+            revealObserver.observe(calendarGrid);
+        }
+    }
+}
+
+/* Preserve the original rendering function */
+
+const originalRender = render;
+
+render = function () {
+
+    originalRender();
+
+    initializeVisualAnimations();
+
+};
+
+/* INITIALIZE WEBSITE */
+
 start('all', 'group', false);
+
