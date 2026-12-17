@@ -2,9 +2,7 @@
 
 const r = document.getElementById('hoi10');
 
-/* ========================================
-   APPLICATION STATE
-======================================== */
+  /* APPLICATION STATE */
 
 let L = 'en',
     mode = 'group',
@@ -33,10 +31,7 @@ const names = () => [
     t('Financial Education', 'Educación financiera')
 ];
 
-
-/* ========================================
-   CLASS SCHEDULE
-======================================== */
+   /*CLASS SCHEDULE */
 
 const gt = [
     '08:30',
@@ -205,10 +200,7 @@ const btn = (a, label, cls = 'light') => `
     </button>
 `;
 
-
-/* ========================================
-   AUTOMATIC CONFETTI
-======================================== */
+   /* AUTOMATIC CONFETTI */
 
 function celebrate() {
 
@@ -420,9 +412,7 @@ function celebrate() {
 }
 
 
-/* ========================================
-   WEEKLY CALENDAR
-======================================== */
+  /* WEEKLY CALENDAR */
 
 function calendar() {
 
@@ -691,10 +681,43 @@ function calendar() {
     `;
 }
 
+   /* ENROLLMENT AND PAYMENT */
 
-/* ========================================
-   ENROLLMENT AND PAYMENT
-======================================== */
+/* Zelle payment panel */
+
+function zellePayment() {
+    return `
+        <div class="zelle-payment">
+
+            <h3>Zelle®</h3>
+
+            <p><b>${t('Scan to pay', 'Escanea para pagar')}</b></p>
+
+            <div class="zelle-qr">
+                <img src="zelle-qr.webp" alt="Zelle payment QR code">
+            </div>
+
+            <div class="zelle-number">
+                (505) 692-8033
+            </div>
+
+            <p>
+                ${t(
+                    'Open your banking app and scan the QR code.',
+                    'Abre la aplicación de tu banco y escanea el código QR.'
+                )}
+            </p>
+
+            <p>
+                ${t(
+                    'Verify the recipient before sending payment.',
+                    'Verifica el destinatario antes de enviar el pago.'
+                )}
+            </p>
+
+        </div>
+    `;
+}
 
 function checkout() {
 
@@ -794,6 +817,8 @@ function checkout() {
 
         </div>
 
+         ${method === 'zelle' ? zellePayment() : ''}
+        
         <div class="error"
             id="checkout-error"
             role="alert">
@@ -819,10 +844,7 @@ function checkout() {
     `;
 }
 
-
-/* ========================================
-   BOOKING MANAGEMENT
-======================================== */
+  /* BOOKING MANAGEMENT */
 
 function bookingView() {
 
@@ -1044,10 +1066,7 @@ function bookingView() {
     }
 }
 
-
-/* ========================================
-   YOUTUBE PLAYLIST CONFIGURATION
-======================================== */
+  /* YOUTUBE PLAYLIST CONFIGURATION */
 
 const youtubePlaylists = {
     conversationalSpanish: "",
@@ -1167,10 +1186,7 @@ function programVideos(i) {
     return "";
 }
 
-
-/* ========================================
-   COMPLETE WEBSITE
-======================================== */
+  /* COMPLETE WEBSITE */
 
 function render() {
 
@@ -1646,10 +1662,7 @@ function render() {
     }
 }
 
-
-/* ========================================
-   FORM VALIDATION
-======================================== */
+ /*  FORM VALIDATION */
 
 function saveFields() {
 
@@ -1730,10 +1743,7 @@ function confirmEnrollment() {
     celebrate();
 }
 
-
-/* ========================================
-   EVENT HANDLERS
-======================================== */
+ /*  EVENT HANDLERS */
 
 r.addEventListener('change', e => {
 
