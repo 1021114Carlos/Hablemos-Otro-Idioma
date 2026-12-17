@@ -1385,3 +1385,60 @@ body {
         display: none;
     }
 }
+
+/* Zelle payment */
+
+#hoi10 .zelle-payment {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    margin: 20px 0;
+    text-align: center;
+    color: var(--navy);
+}
+
+#hoi10 .zelle-payment h3 {
+    color: #6d1ed4;
+    font-size: 24px;
+    margin: 0 0 12px;
+}
+
+#hoi10 .zelle-qr {
+    width: 220px;
+    max-width: 100%;
+    aspect-ratio: 1;
+    margin: 18px auto;
+    position: relative;
+    overflow: hidden;
+    background: white;
+}
+
+#hoi10 .zelle-qr img {
+    position: absolute;
+    width: 165%;
+    max-width: none;
+    height: auto;
+    left: -34%;
+    top: -91%;
+}
+
+#hoi10 .zelle-button {
+    background: #6d1ed4;
+    color: white;
+}
+
+#hoi10 .zelle-button:hover {
+    background: #5214a8;
+}
+
+#hoi10 .zelle-number {
+    font-size: 18px;
+    font-weight: 750;
+    margin: 12px 0;
+}
+
+#hoi10 .zelle-payment p {
+    font-size: 14px;
+    margin: 10px 0;
+}
