@@ -1,0 +1,26 @@
+// Run from the site folder:  node finance/tests/math.test.js
+const fs = require('fs'), path = require('path'), assert = require('assert');
+const load = (tool, names) => new Function(fs.readFileSync(path.join(__dirname, '..', tool, 'math.js'), 'utf8') + `;return {${names}}`)();
+let count = 0;
+const test = (name, fn) => { fn(); count++; console.log('ok  ' + name); };
+const R = load('retirement', 'simulate,yearlyDeposit,target,outcome');
+const base = { X: 500000, T: 30, inf: 3, r: 7, S: 0, acct: 1, tax: 15, inc: 22, pen: 10, pf: 30, er: .05, to: 5, tc: .4, sp: .03, com: 0, load: 0, red: 0, adv: 0 };
+test('retirement: known example', () => assert.strictEqual(Math.round(R.yearlyDeposit(base)), 14798));
+test('retirement: deposit reaches the target', () => assert(Math.abs(R.simulate(R.yearlyDeposit(base), base).net - R.target(base)) < 1));
+test('retirement: lower return raises the deposit', () => assert(R.yearlyDeposit({ ...base, r: 5 }) > R.yearlyDeposit(base)));
+const C = load('car-refinance', 'carCompare'), car = { owed: 20000, rate: 9, left: 48, newRate: 6, newMonths: 48, fees: 300, penalty: 0 };
+test('car: 48 months saves $1,044', () => { const r = C.carCompare(car); assert.strictEqual(r.keep.total - r.refi.total, 1044); });
+test('car: 72 months costs $275', () => { const r = C.carCompare({ ...car, newMonths: 72 }); assert.strictEqual(r.refi.total - r.keep.total, 275); });
+const Hm = load('home-refinance', 'homeCompare,owedAfter'), home = { bal: 300000, rate: 7, left: 27, nr: 6, ny: 25, fee: 6000, pen: 0, stay: 0, roll: false };
+test('home: monthly and whole-loan figures', () => { const r = Hm.homeCompare(home); assert.deepStrictEqual([r.m1, r.m2, r.saving, r.recover, r.t1 - r.t2], [2063, 1933, 130, 47, 82685]); });
+test('home: selling after one year loses money', () => { const r = Hm.homeCompare({ ...home, stay: 1 }); assert(r.stayNew.total > r.stayKeep.total); });
+test('home: costs added to the loan', () => { const r = Hm.homeCompare({ ...home, roll: true }); assert(r.upfront === 0 && r.m2 > 1933); });
+test('home: nothing owed at the end', () => assert.strictEqual(Hm.owedAfter(1000, 5, 12, 12), 0));
+const B = load('balance-transfer', 'transferCompare'), card = { bal: 5000, pay: 250, apr: 24, pct: 3, min: 10, intro: 0, months: 15, after: 24, ann: 0, limit: 0, deferred: false };
+test('transfer: saves $1,199', () => { const r = B.transferCompare(card); assert.strictEqual(r.keep.total - r.move.total, 1199); });
+test('transfer: small balance costs more', () => { const r = B.transferCompare({ ...card, bal: 600, pay: 300, pct: 5 }); assert(r.move.total > r.keep.total); });
+test('transfer: limit too low', () => assert(B.transferCompare({ ...card, limit: 5000 }).tooSmall));
+test('transfer: earlier interest costs more', () => assert(B.transferCompare({ ...card, deferred: true }).move.total > B.transferCompare(card).move.total));
+const G = load('budget', 'budgetTotals');
+test('budget: two-week amounts count twice', () => { const v = Object.fromEntries('car stu gro gas dis sav tel tv auto ccp cp sp wat ele tra home hins yrs'.split(' ').map(k => [k, 0])); const r = G.budgetTotals({ ...v, kind: 'rent', cards: [1000, 500], gro: 1600, sav: 5, home: 1200, yrs: 3 }); assert.deepStrictEqual([r.cards, r.living, r.saved, r.rentPaid], [1500, 3200, 10, 43200]); });
+console.log(`${count} checks passed`);

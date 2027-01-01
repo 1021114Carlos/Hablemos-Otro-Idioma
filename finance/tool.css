@@ -11,3 +11,15 @@
 .bar{height:12px;border-radius:3px}
 .w{grid-column:1/-1}
 @media(max-width:600px){.g{grid-template-columns:minmax(0,1fr)}}
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.toolbar button,.presets button{background:var(--navy);color:var(--white);border:0;border-radius:var(--radius-small);padding:10px 14px}
+.finance-page small{display:block;font-weight:400;color:var(--muted)}
+.warn{border:3px solid var(--danger);border-radius:8px;padding:10px}
+.caution{color:#c2410c}
+.stack{display:grid;gap:16px}
+.col .two{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;align-items:end}
+.presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#story{font-size:1.25rem;font-weight:800;line-height:1.4}
+.legend span{display:inline-block;margin-right:14px}
+.legend i{display:inline-block;width:12px;height:12px;margin-right:6px}
+#low h2{margin-top:18px}

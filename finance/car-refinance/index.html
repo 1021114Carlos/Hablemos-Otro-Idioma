@@ -1,17 +1,14 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Car refinance calculator | Hablemos Otro Idioma</title>
-<link rel="stylesheet" href="../../shared/site.css"><link rel="stylesheet" href="../../finance/finance.css"><style>.finance-page .loans{display:flex;flex-wrap:wrap;gap:16px}.finance-page .loans section{flex:1;min-width:240px}#story{margin:8px 0}</style></head>
+<title>Should you refinance your car? | Hablemos Otro Idioma</title>
+<link rel="stylesheet" href="../../shared/site.css"><link rel="stylesheet" href="../../finance/finance.css"><link rel="stylesheet" href="../tool.css"></head>
 <body><div id="hoi10"><header class="site-header"><div class="nav-container">
 <a class="logo" href="../../index.html">Hablemos <span>Otro Idioma</span></a>
 <div class="nav-actions"><a href="../../index.html" data-es="Inicio">Home</a><a href="../../finance/index.html" data-es="Finanzas">Finance</a>
 <button type="button" id="language-toggle" class="language-button">EN</button></div></div></header>
 <main class="finance-page"><h1 data-es="¿Te conviene refinanciar tu auto?">Should you refinance your car?</h1>
-<div class="loans"><section id="current"><h2 data-es="Tu préstamo actual">Your current loan</h2></section>
-<section id="new"><h2 data-es="El préstamo nuevo">The new loan</h2></section>
-</div>
-<div aria-live="polite"><p id="story"></p></div>
-<div id="chart"></div>
-<p class="caution" data-es="Es una estimación educativa, no asesoramiento financiero. Supone tasas fijas, pagos puntuales y comisiones pagadas al inicio. Confirma las cifras con tu prestamista.">This is an educational estimate, not financial advice. It assumes fixed rates, on-time payments and fees paid up front. Confirm the figures with your lender.</p></main></div>
-<script src="text.js"></script><script src="calculator.js"></script><script src="display.js"></script>
-<script src="../../shared/site.js"></script></body></html>
+<div class="g"><section><h2 data-es="Tu préstamo actual">Your current loan</h2><div id="current"></div></section><section><h2 data-es="El préstamo nuevo">The new loan</h2><div id="new"></div></section></div>
+<div class="stack" id="out" aria-live="polite"></div>
+<p class="caution" data-es="Supone tasas fijas, pagos puntuales y comisiones pagadas al inicio. Es una estimación, no asesoramiento financiero.">Assumes fixed rates, on-time payments and fees paid up front. An estimate, not financial advice.</p>
+</main></div>
+<script src="../common.js"></script><script src="math.js"></script><script src="calculator.js"></script><script src="../../shared/site.js"></script></body></html>
