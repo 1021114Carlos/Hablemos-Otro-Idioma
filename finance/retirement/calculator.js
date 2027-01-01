@@ -21,6 +21,11 @@ field('fund', 'adv', ['Advisory fee, % per year', 'Comisión de asesoría, % anu
 const PRESETS = [{ er: .05, to: 5, sp: .03 }, { er: .1, to: 5, sp: 0 }, { er: .75, to: 60, sp: 0 }];
 const COLORS = ['#1f4e9c', '#00a36c', '#ff8c00'];
 
+// The graph stays on screen before any numbers are entered.
+function emptyChart() {
+    const grid = [0, 60, 120, 180].map(y => `<line x1="0" x2="600" y1="${y + 1}" y2="${y + 1}" stroke="#d9dee5"/>`).join('');
+    return `<svg viewBox="0 0 600 240" style="width:100%" role="img" aria-label="${T('Empty graph', 'Gráfica vacía')}">${grid}<line x1="1" x2="1" y1="0" y2="240" stroke="#101827" stroke-width="2"/><line x1="0" x2="600" y1="239" y2="239" stroke="#101827" stroke-width="2"/></svg><div class="l"><span>${T('Year', 'Año')} 1</span><span></span></div>`;
+}
 function calc() {
     const acct = +el('acct').value;
     const need = ['X', 'T', 'inf', 'r'].concat(acct === 1 ? ['tax', 'inc'] : acct === 2 ? ['inc'] : []);
@@ -28,7 +33,7 @@ function calc() {
     let { p, message } = read(need, all, ['inf', 'r']);
     if (p && (p.T < 1 || p.T > 70 || p.inf <= -100 || p.r <= -98 || p.tax > 100 || p.inc > 100 || p.pen > 100 || p.load + p.sp / 2 >= 100)) { p = null; message = T('Check your numbers. Years must be 1 to 70 and rates no more than 100%.', 'Revisa tus números. Los años deben ser de 1 a 70 y las tasas de 100% como máximo.'); }
     const slider = el('wy');
-    if (!p) { el('story').textContent = message; for (const i of ['sum', 'chart', 'wd', 'when']) el(i).innerHTML = ''; el('warn').hidden = true; return; }
+    if (!p) { el('story').textContent = message; for (const i of ['sum', 'wd', 'when']) el(i).innerHTML = ''; el('chart').innerHTML = emptyChart(); el('warn').hidden = true; return; }
     p.acct = acct; const years = p.T = Math.round(p.T);
     const months = years * 12, atEnd = +slider.value >= +slider.max;
     slider.max = months; if (atEnd) slider.value = months;

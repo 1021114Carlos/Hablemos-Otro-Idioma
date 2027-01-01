@@ -23,11 +23,12 @@ function calc() {
         : r.recover ? line(T('You pay once', 'Pagas una vez'), money(r.upfront)) + line(T('You get back each month', 'Recuperas cada mes'), money(d)) + line(T('All of it is back after', 'Lo recuperas todo en'), span(r.recover), 'res')
         : q(T('Your monthly payment does not go down, so it does not pay these costs back.', 'Tu pago mensual no baja, así que no recupera estos costos.')));
     html += box(T('3. Over the whole loan', '3. Durante todo el préstamo'), line(T(`Total if you keep your loan (${p.left} years)`, `Total si mantienes tu préstamo (${p.left} años)`), money(r.t1)) + line(T(`Total if you refinance (${p.ny} years)`, `Total si refinancias (${p.ny} años)`), money(r.t2)) + line(saves(s), money(Math.abs(s)), 'res'));
-    if (r.stayKeep) {
-        const k = r.stayKeep, n = r.stayNew, x = k.total - n.total;
-        const side = (title, o, extra) => `<p><b>${title}</b></p>` + line(T('Payments made', 'Pagos hechos'), money(o.paid)) + line(T('Plus what you still owe', 'Más lo que aún debes'), money(o.owe)) + (extra ? line(T('Plus closing costs paid up front', 'Más costos pagados al inicio'), money(extra)) : '') + line(T('Total', 'Total'), money(o.total), 'res');
-        html += box(T(`4. If you stay ${p.stay} years`, `4. Si te quedas ${p.stay} años`), side(T('Keep your loan', 'Mantener tu préstamo'), k, 0) + side(T('Refinance', 'Refinanciar'), n, r.upfront) + line(saves(x), money(Math.abs(x)), 'res'));
-    } else html += box(T('4. If you sell early', '4. Si vendes antes'), q(T('Enter how long you will stay to see this result.', 'Escribe cuánto tiempo te quedarás para ver este resultado.')));
+    const after = span(Math.round(p.stay * 12)), x = r.stayKeep ? r.stayKeep.total - r.stayNew.total : 0, amount = money(Math.abs(x));
+    const sentence = !r.stayKeep ? T('Enter how long you will stay to see what happens if you sell.', 'Escribe cuánto tiempo te quedarás para ver qué pasa si vendes.')
+        : x > 0 ? T(`If you sell after ${after}, refinancing saves you ${amount}.`, `Si vendes después de ${after}, refinanciar te ahorra ${amount}.`)
+        : x < 0 ? T(`If you sell after ${after}, refinancing costs you ${amount} more.`, `Si vendes después de ${after}, refinanciar te cuesta ${amount} más.`)
+        : T(`If you sell after ${after}, both choices cost the same.`, `Si vendes después de ${after}, las dos opciones cuestan lo mismo.`);
+    html += `<section><p id="story">${sentence}</p></section>`;
     el('out').innerHTML = html;
 }
 start(calc);

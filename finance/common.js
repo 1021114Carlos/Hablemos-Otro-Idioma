@@ -27,7 +27,7 @@ function field(where, id, name, { help, amount, choices } = {}) {
 }
 // Empty box: null. Accepts 500,000 and also a decimal comma such as 6,5.
 function parse(raw) {
-    let s = raw.replace(/[$\s]/g, '');
+    let s = raw.replace(/[$%\s]/g, '');
     if (s === '') return null;
     s = /^-?\d+,\d{1,2}$/.test(s) ? s.replace(',', '.') : s.replace(/,/g, '');
     return Number(s);
