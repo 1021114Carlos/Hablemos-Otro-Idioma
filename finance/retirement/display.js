@@ -1,6 +1,6 @@
 'use strict';
 const el = id => document.getElementById(id);
-const COLORS = ['#2456b8', '#f5c400', '#d93025'];
+const COLORS = ['#1f4e9c', '#00a36c', '#ff8c00'];
 const money = n => isFinite(n) ? (n < 0 ? '−$' : '$') + Math.round(Math.abs(n)).toLocaleString('en-US') : '—';
 const row = (a, b) => `<tr><td>${a}</td><td>${b}</td></tr>`;
 const pick2 = pair => pair[window.siteLang === 'en' ? 0 : 1];
@@ -59,7 +59,7 @@ function calc() {
             base -= H(v); return `<rect x="${i * w + w * .1}" y="${base}" width="${w * .8}" height="${H(v)}" fill="${COLORS[k]}"/>`;
         }).join('') + '</g>';
     }).join('');
-    el('chart').innerHTML = [W.saved, W.growth, W.costs].map((t, k) => `<div><span style="display:inline-block;width:12px;height:12px;margin-right:6px;background:${COLORS[k]}"></span>${t}</div>`).join('')
+    el('chart').innerHTML = [W.saved, W.growth, W.costs].map((t, k) => `<span style="display:inline-block;margin-right:14px"><span style="display:inline-block;width:12px;height:12px;margin-right:6px;background:${COLORS[k]}"></span>${t}</span>`).join('')
         + `<svg viewBox="0 0 600 240" style="width:100%" role="img" aria-label="${W.saved}, ${W.growth}, ${W.costs}">${bars}<line x1="0" x2="600" y1="${240 - H(goal)}" y2="${240 - H(goal)}" stroke="#101827" stroke-width="2" stroke-dasharray="6 5"/></svg><div style="display:flex;justify-content:space-between"><span>${W.year} 1</span><span>${W.year} ${years}</span></div>`;
 
     labels[labels.length - 1].note.textContent = W.from(when);
