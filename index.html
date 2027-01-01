@@ -1,0 +1,1483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="description"
+          content="Live online Spanish, English and financial education classes. Learn with Hablemos Otro Idioma.">
+
+    <meta name="theme-color" content="#008b45">
+
+    <title>Hablemos Otro Idioma | Learn Without Borders</title>
+
+    <link rel="stylesheet" href="shared/site.css">
+    <link rel="stylesheet" href="home/home.css">
+
+    <script src="home/booking.js" defer></script>
+</head>
+
+<body>
+
+<div id="hoi10">
+
+    <!-- Navigation -->
+
+    <a class="skip-link" href="#main-content">
+        Skip to content
+    </a>
+
+    <header class="site-header" id="header">
+
+        <div class="nav-container">
+
+            <a class="logo" href="#home">
+                Hablemos
+                <span>Otro Idioma</span>
+                <!--<small>LLC</small>-->
+            </a>
+
+            <button class="menu-toggle"
+                    id="menu-toggle"
+                    type="button"
+                    aria-label="Open navigation"
+                    aria-controls="navigation"
+                    aria-expanded="false">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+            <nav id="navigation" aria-label="Main navigation">
+
+                <a href="#home" data-i18n="nav.home">
+                    Home
+                </a>
+
+                <a href="#program-section" data-i18n="nav.programs">
+                    Programs
+                </a>
+
+                <a href="#book" data-i18n="nav.schedule">
+                    Schedule
+                </a>
+
+                <a href="finance/index.html" data-i18n="nav.finance">Finance</a>
+
+                <a href="#instructor" data-i18n="nav.about">
+                    About
+                </a>
+
+                <button type="button"
+                        class="nav-link"
+                        data-action="manage"
+                        data-i18n="nav.booking">
+                    My booking
+                </button>
+
+            </nav>
+
+            <div class="nav-actions">
+
+                <button type="button"
+                        id="language-toggle"
+                        class="language-button"
+                        aria-label="Change language">
+                    ES
+                </button>
+
+                <button type="button"
+                        class="zelle-button"
+                        data-action="zelle"
+                        data-i18n="payment.button">
+                    Pay with Zelle
+                </button>
+
+                <a href="#book"
+                   class="button button-primary"
+                   data-i18n="nav.enroll">
+                    Enroll now
+                </a>
+
+            </div>
+
+        </div>
+
+    </header>
+
+    <main id="main-content">
+
+        <!-- Hero -->
+
+        <section class="hero" id="home">
+
+            <div class="hero-content">
+
+                <span class="eyebrow"
+                      data-i18n="hero.eyebrow">
+                    LIVE ONLINE CLASSES
+                </span>
+
+                <h1 data-i18n="hero.title">
+                    Improve your English.
+                    <span>Expand your opportunities.</span>
+                </h1>
+
+                <p data-i18n="hero.description">
+                    Speak confidently. Connect with the world.
+                    Build financial knowledge. 
+                </p>
+
+                <div class="hero-actions">
+
+                    <a href="#program-section"
+                       class="button button-primary"
+                       data-i18n="hero.explore">
+                        Explore classes
+                    </a>
+
+                    <a href="#book"
+                       class="button button-outline"
+                       data-i18n="hero.schedule">
+                        View schedule
+                    </a>
+
+                </div>
+
+            </div>
+
+            <div class="hero-visual" aria-hidden="true">
+
+                <div class="visual-orbit orbit-one"></div>
+                <div class="visual-orbit orbit-two"></div>
+                <div class="visual-circle"></div>
+
+                <div class="language-bubble bubble-spanish">
+                    <small>ESPAÑOL</small>
+                    <strong>¡Hablemos!</strong>
+                </div>
+
+                <div class="language-bubble bubble-english">
+                    <small>ENGLISH</small>
+                    <strong>Let's talk.</strong>
+                </div>
+
+                <div class="language-bubble bubble-finance">
+                    <small>FINANCIAL EDUCATION</small>
+                    <strong>Money &amp; life. ↗</strong>
+                </div>
+
+                <span class="visual-star star-one">✦</span>
+                <span class="visual-star star-two">✦</span>
+
+            </div>
+
+        </section>
+
+        <!-- Metrics -->
+
+        <section class="metrics" aria-label="Class information">
+
+            <div class="metric">
+                <strong>5:1</strong>
+                <span data-i18n="metrics.groups">
+                    Small groups
+                </span>
+            </div>
+
+            <div class="metric">
+                <strong>60 min</strong>
+                <span data-i18n="metrics.duration">
+                    Live classes
+                </span>
+            </div>
+
+            <div class="metric">
+                <strong>$20</strong>
+                <span data-i18n="metrics.price">
+                    Per person
+                </span>
+            </div>
+
+        </section>
+
+        <!-- Programs -->
+
+        <section class="section programs"
+                 id="program-section"
+                 aria-labelledby="program-heading">
+
+            <div class="section-heading">
+
+                <span class="eyebrow"
+                      data-i18n="programs.eyebrow">
+                    YOUR LEARNING JOURNEY
+                </span>
+
+                <h2 id="program-heading"
+                    data-i18n="programs.title">
+                    What would you like to learn?
+                </h2>
+
+                <p data-i18n="programs.subtitle">
+                    Choose your program and start learning
+                    with confidence.
+                </p>
+
+            </div>
+
+            <div class="cards">
+
+                <article class="course spanish"
+                         data-reveal="course">
+
+                    <div class="course-visual greeting">
+
+                        <strong>¡Hola!</strong>
+
+                        <span class="course-decoration"
+                              aria-hidden="true">
+                            ¿?
+                        </span>
+
+                    </div>
+
+                    <div class="course-content">
+
+                        <span class="course-category"
+                              data-i18n="programs.language">
+                            LANGUAGE
+                        </span>
+
+                        <h3 data-i18n="spanish.title">
+                            Spanish
+                        </h3>
+
+                        <p data-i18n="spanish.description">
+                            Designed for non-Spanish speakers
+                            who want to improve their comprehension,
+                            communication and conversational
+                            skills in Spanish.
+                        </p>
+
+                        <div class="course-details">
+
+                            <span data-i18n="class.duration">
+                                60 minutes
+                            </span>
+
+                            <span data-i18n="class.online">
+                                Live online
+                            </span>
+
+                        </div>
+
+                        <div class="program-video"
+                             id="spanish-video">
+
+                            <div class="video-placeholder">
+
+                                <span class="play-icon"
+                                      aria-hidden="true">▶</span>
+
+                                <span data-i18n="video.placeholder">
+                                    Program introduction
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                        <div class="course-bottom">
+
+                            <div class="course-price">
+                                <strong>$20</strong>
+                                <small data-i18n="class.person">
+                                    / person
+                                </small>
+                            </div>
+
+                            <button type="button"
+                                    class="button button-dark"
+                                    data-course="0"
+                                    data-i18n="class.enroll">
+                                Enroll →
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+                <article class="course english"
+                         data-reveal="course">
+
+                    <div class="course-visual greeting">
+
+                        <strong>Hello!</strong>
+
+                        <span class="course-decoration"
+                              aria-hidden="true">
+                            Aa
+                        </span>
+
+                    </div>
+
+                    <div class="course-content">
+
+                        <span class="course-category"
+                              data-i18n="programs.language">
+                            LANGUAGE
+                        </span>
+
+                        <h3 data-i18n="english.title">
+                            English
+                        </h3>
+
+                        <p data-i18n="english.description">
+                            Designed for non-English speakers
+                            who want to improve their comprehension,
+                            communication and conversational
+                            skills in English.
+                        </p>
+
+                        <div class="course-details">
+
+                            <span data-i18n="class.duration">
+                                60 minutes
+                            </span>
+
+                            <span data-i18n="class.online">
+                                Live online
+                            </span>
+
+                        </div>
+
+                        <div class="program-video"
+                             id="english-video">
+
+                            <div class="video-placeholder">
+
+                                <span class="play-icon"
+                                      aria-hidden="true">▶</span>
+
+                                <span data-i18n="video.placeholder">
+                                    Program introduction
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                        <div class="course-bottom">
+
+                            <div class="course-price">
+                                <strong>$20</strong>
+                                <small data-i18n="class.person">
+                                    / person
+                                </small>
+                            </div>
+
+                            <button type="button"
+                                    class="button button-dark"
+                                    data-course="1"
+                                    data-i18n="class.enroll">
+                                Enroll →
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+                <article class="course finance"
+                         data-reveal="course">
+
+                    <div class="course-visual greeting">
+
+                        <strong>$ ↗ %</strong>
+
+                        <span class="course-decoration"
+                              aria-hidden="true">
+                            $
+                        </span>
+
+                    </div>
+
+                    <div class="course-content">
+
+                        <span class="course-category"
+                              data-i18n="programs.finance">
+                            FINANCIAL KNOWLEDGE
+                        </span>
+
+                        <h3 data-i18n="finance.title">
+                            Financial Education
+                        </h3>
+
+                        <p data-i18n="finance.description">
+                            Learn how saving, investing,
+                            retirement planning and personal
+                            financial strategies work.
+                            Develop the knowledge to make
+                            informed financial decisions.
+                        </p>
+
+                        <p class="course-note"
+                           data-i18n="finance.languages">
+                            Available in English and Spanish.
+                        </p>
+
+                        <div class="course-details">
+
+                            <span data-i18n="class.duration">
+                                60 minutes
+                            </span>
+
+                            <span data-i18n="class.online">
+                                Live online
+                            </span>
+
+                        </div>
+
+                        <p><a class="button button-outline" href="finance/index.html" data-i18n="finance.tools">Open finance tools →</a></p>
+
+                        <div class="program-video"
+                             id="finance-video">
+
+                            <div class="video-placeholder">
+
+                                <span class="play-icon"
+                                      aria-hidden="true">▶</span>
+
+                                <span data-i18n="video.placeholder">
+                                    Program introduction
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                        <div class="course-bottom">
+
+                            <div class="course-price">
+                                <strong>$20</strong>
+                                <small data-i18n="class.person">
+                                    / person
+                                </small>
+                            </div>
+
+                            <button type="button"
+                                    class="button button-dark"
+                                    data-course="2"
+                                    data-i18n="class.enroll">
+                                Enroll →
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+            </div>
+
+            <p class="program-goal"
+               data-i18n="programs.goal">
+                Our goal: help you develop greater confidence
+                in your second language through conversational
+                practice.
+            </p>
+
+        </section>
+
+        <!-- Private classes -->
+
+        <section class="section private-section"
+                 id="private-classes">
+
+            <div class="private-panel">
+
+                <div class="private-content">
+
+                    <span class="eyebrow"
+                          data-i18n="private.eyebrow">
+                        ONE-ON-ONE LEARNING
+                    </span>
+
+                    <h2 data-i18n="private.title">
+                        Your time. Your pace.
+                    </h2>
+
+                    <p data-i18n="private.description">
+                        Personalized instruction focused
+                        on your individual learning goals.
+                    </p>
+
+                    <div class="private-details">
+
+                        <span data-i18n="private.days">
+                            Friday &amp; Saturday
+                        </span>
+
+                        <span data-i18n="class.online">
+                            Live online
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <div class="private-booking">
+
+                    <div class="private-price">
+
+                        <strong>$30</strong>
+
+                        <span data-i18n="private.hour">
+                            / hour
+                        </span>
+
+                    </div>
+
+                    <button type="button"
+                            class="button button-primary"
+                            data-action="private"
+                            data-i18n="private.book">
+                        Book private class →
+                    </button>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Enrollment -->
+
+        <section class="section booking"
+                 id="book"
+                 aria-labelledby="booking-heading">
+
+            <div class="section-heading">
+
+                <span class="eyebrow"
+                      data-i18n="booking.eyebrow">
+                    LET'S GET STARTED
+                </span>
+
+                <h2 id="booking-heading"
+                    data-i18n="booking.title">
+                    Find your next class
+                </h2>
+
+                <p data-i18n="booking.description">
+                    Choose a program, find a time and
+                    complete your enrollment.
+                </p>
+
+            </div>
+
+            <div class="booking-steps"
+                 aria-label="Enrollment progress">
+
+                <div class="booking-step active"
+                     data-step="1">
+
+                    <span>1</span>
+
+                    <strong data-i18n="booking.step1">
+                        Schedule
+                    </strong>
+
+                </div>
+
+                <div class="step-line"></div>
+
+                <div class="booking-step"
+                     data-step="2">
+
+                    <span>2</span>
+
+                    <strong data-i18n="booking.step2">
+                        Enrollment
+                    </strong>
+
+                </div>
+
+                <div class="step-line"></div>
+
+                <div class="booking-step"
+                     data-step="3">
+
+                    <span>3</span>
+
+                    <strong data-i18n="booking.step3">
+                        Confirmation
+                    </strong>
+
+                </div>
+
+            </div>
+
+            <div class="booking-panel">
+
+                <!-- Schedule view -->
+
+                <div id="schedule-view">
+
+                    <div class="booking-filters">
+
+                        <div class="field">
+
+                            <label for="program-select"
+                                   data-i18n="booking.program">
+                                Program
+                            </label>
+
+                            <select id="program-select">
+
+                                <option value="all"
+                                        data-i18n="booking.all">
+                                    All programs
+                                </option>
+
+                                <option value="0"
+                                        data-i18n="spanish.title">
+                                    Spanish
+                                </option>
+
+                                <option value="1"
+                                        data-i18n="english.title">
+                                    English
+                                </option>
+
+                                <option value="2"
+                                        data-i18n="finance.title">
+                                    Financial Education
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="field">
+
+                            <label for="class-type"
+                                   data-i18n="booking.type">
+                                Class type
+                            </label>
+
+                            <select id="class-type">
+                                <option value="all" data-i18n="booking.allTypes" selected>
+                                    All classes
+                                </option>
+                            
+                                <option value="group" data-i18n="booking.group">
+                                    Group class
+                                </option>
+                            
+                                <option value="private" data-i18n="booking.private">
+                                    Private class
+                                </option>
+                            </select>
+
+                        </div>
+
+                        <div class="field">
+
+                            <label for="timezone-select"
+                                   data-i18n="booking.timezone">
+                                Time zone
+                            </label>
+
+                            <select id="timezone-select">
+
+                                <option value="America/New_York">
+                                    Eastern Time
+                                </option>
+
+                                <option value="America/Chicago">
+                                    Central Time
+                                </option>
+
+                                <option value="America/Denver">
+                                    Mountain Time
+                                </option>
+
+                                <option value="America/Los_Angeles">
+                                    Pacific Time
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                    </div>
+
+                    <div class="calendar-toolbar">
+
+                        <button type="button"
+                                id="previous-week"
+                                class="calendar-arrow"
+                                aria-label="Previous week">
+                            ←
+                        </button>
+
+                        <div class="calendar-heading">
+
+                            <span data-i18n="calendar.week">
+                                WEEKLY SCHEDULE
+                            </span>
+
+                            <h3 id="calendar-date"
+                                aria-live="polite">
+                                Weekly calendar
+                            </h3>
+
+                        </div>
+
+                        <button type="button"
+                                id="next-week"
+                                class="calendar-arrow"
+                                aria-label="Next week">
+                            →
+                        </button>
+
+                    </div>
+
+                    <div class="calendar-legend">
+
+                        <span>
+                            <i class="legend-dot available"></i>
+                            <span data-i18n="calendar.group">
+                                Group class · $20
+                            </span>
+                        </span>
+                    
+                        <span>
+                            <i class="legend-dot private"></i>
+                            <span data-i18n="calendar.private">
+                                Private class · $30
+                            </span>
+                        </span>
+                    
+                        <span>
+                            <i class="legend-dot limited"></i>
+                            <span data-i18n="calendar.limited">
+                                Limited availability
+                            </span>
+                        </span>
+                    
+                        <span>
+                            <i class="legend-dot unavailable"></i>
+                            <span data-i18n="calendar.full">
+                                Unavailable
+                            </span>
+                        </span>
+                    
+                    </div>
+
+                    <div class="calendar-reveal"
+                         data-reveal="calendar">
+
+                        <div class="week-scroll">
+
+                            <div class="week-grid"
+                                 id="calendar-grid"
+                                 aria-label="Weekly class schedule">
+
+                                <!-- Generated by JavaScript -->
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div id="selected-class"
+                         class="selected-class"
+                         aria-live="polite">
+
+                        <p data-i18n="calendar.select">
+                            Select an available class to continue.
+                        </p>
+
+                    </div>
+
+                    <button type="button"
+                            class="button button-dark full"
+                            id="continue-enrollment"
+                            data-i18n="booking.continue"
+                            disabled>
+                        Continue enrollment →
+                    </button>
+
+                </div>
+
+                <!-- Checkout view -->
+
+                <div id="checkout-view" hidden>
+
+                    <button type="button"
+                            class="back-button"
+                            data-action="back-calendar"
+                            data-i18n="checkout.back">
+                        ← Back to calendar
+                    </button>
+
+                    <h3 data-i18n="checkout.title">
+                        Complete enrollment
+                    </h3>
+
+                    <div id="checkout-summary"
+                         class="checkout-summary">
+                    </div>
+
+                    <form id="enrollment-form">
+
+                        <div class="form-grid">
+
+                            <div class="field">
+
+                                <label for="student-name"
+                                       data-i18n="checkout.name">
+                                    Full name
+                                </label>
+
+                                <input type="text"
+                                       id="student-name"
+                                       name="studentName"
+                                       autocomplete="name"
+                                       required>
+
+                            </div>
+
+                            <div class="field">
+
+                                <label for="student-email">
+                                    Email
+                                </label>
+
+                                <input type="email"
+                                       id="student-email"
+                                       name="studentEmail"
+                                       autocomplete="email"
+                                       required>
+
+                            </div>
+
+                        </div>
+
+                        <fieldset class="payment-methods">
+
+                            <legend data-i18n="checkout.method">
+                                Payment method
+                            </legend>
+
+                            <label class="payment-option">
+
+                                <input type="radio"
+                                       name="paymentMethod"
+                                       value="card"
+                                       checked>
+
+                                <span data-i18n="checkout.card">
+                                    Credit card
+                                </span>
+
+                            </label>
+
+                            <label class="payment-option">
+
+                                <input type="radio"
+                                       name="paymentMethod"
+                                       value="zelle">
+
+                                <span>Zelle®</span>
+
+                            </label>
+
+                        </fieldset>
+
+                        <div id="payment-details"
+                             aria-live="polite">
+                        </div>
+
+                        <div class="cancellation-policy">
+
+                            <h4 data-i18n="policy.title">
+                                Cancellation policy
+                            </h4>
+
+                            <p data-i18n="policy.description">
+                                Cancel more than 24 hours before
+                                class for a full refund.
+                                Cancellations within 24 hours
+                                incur a 50% fee.
+                            </p>
+
+                        </div>
+
+                        <label class="checkbox-field">
+
+                            <input type="checkbox"
+                                   id="policy-agree"
+                                   required>
+
+                            <span data-i18n="policy.accept">
+                                I accept the cancellation policy.
+                            </span>
+
+                        </label>
+
+                        <div class="checkout-total">
+
+                            <strong>Total</strong>
+
+                            <strong id="payment-total">
+                                $0.00
+                            </strong>
+
+                        </div>
+
+                        <div id="checkout-error"
+                             class="error"
+                             role="alert">
+                        </div>
+
+                        <button type="submit"
+                                class="button button-primary full"
+                                id="confirm-enrollment"
+                                data-i18n="checkout.confirm">
+                            Simulate payment &amp; enrollment
+                        </button>
+
+                        <p class="demo-notice"
+                           data-i18n="checkout.demo">
+                            Demonstration only. Use sample
+                            details. No money is collected.
+                        </p>
+
+                    </form>
+
+                </div>
+
+                <!-- Confirmation view -->
+
+                <div id="confirmation-view" hidden>
+
+                    <div class="confirmation-card">
+
+                        <div class="success-icon"
+                             aria-hidden="true">
+                            ✓
+                        </div>
+
+                        <h3 id="confirmation-title"
+                            data-i18n="confirmation.title">
+                            Enrollment summary
+                        </h3>
+
+                        <div id="confirmation-details"
+                             aria-live="polite">
+                        </div>
+
+                        <div id="confirmation-payment"></div>
+
+                        <div class="confirmation-actions">
+
+                            <button type="button"
+                                    class="button button-dark"
+                                    data-action="manage"
+                                    data-i18n="nav.booking">
+                                My booking
+                            </button>
+
+                            <button type="button"
+                                    class="button button-outline"
+                                    data-action="new-booking"
+                                    data-i18n="confirmation.new">
+                                Book another class
+                            </button>
+
+                        </div>
+
+                        <div class="confetti"
+                             id="confetti"
+                             aria-hidden="true">
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Instructor -->
+
+        <section class="section instructor"
+                 id="instructor">
+
+            <div class="instructor-intro">
+
+                <span class="eyebrow"
+                      data-i18n="instructor.eyebrow">
+                    MEET YOUR INSTRUCTOR
+                </span>
+
+                <h2 data-i18n="instructor.title">
+                    Learning through connection.
+                </h2>
+
+                <p data-i18n="instructor.description">
+                    Fluent in English and Spanish,
+                    with a background in mathematics,
+                    data science and finance.
+                </p>
+                
+            </div>
+
+            <div class="credentials">
+
+                <h3 data-i18n="instructor.credentials">
+                    Professional background
+                </h3>
+
+                <ul class="credential-list">
+
+                   <li>
+                        <span data-i18n="credentials.interpreting">
+                            English–Spanish Interpreter:
+                        </span>
+                        <br>
+                        Immigration Justice Campaign
+                        <br>
+                        <span data-i18n="credentials.score">
+                            SCORE Volunteer
+                        </span>
+                    </li>
+                    <li data-i18n="credentials.mathematics">
+                        Bachelor of Science in Mathematics
+                    </li>
+
+                    <!--<li data-i18n="credentials.mathematics">
+                        Bachelor of Science in Mathematics
+                    </li>-->
+                    <li data-i18n="credentials.finance">
+                        Finance Certificate — MIT Learn
+                    </li>
+                    <li data-i18n="credentials.data">
+                        Data Science Certificate
+                    </li>
+                    <li>
+                        Securities Industry Essentials — FINRA
+                    </li>
+                    
+                </ul>
+
+                <p class="disclaimer"
+                   data-i18n="finance.disclaimer">
+                    Financial education only.
+                    No personalized investment advice.
+                </p>
+
+            </div>
+
+        </section>
+
+        <!-- FAQ -->
+
+        <section class="section faq" id="faq">
+
+            <div class="section-heading">
+
+                <span class="eyebrow"
+                      data-i18n="faq.eyebrow">
+                    GOOD TO KNOW
+                </span>
+
+                <h2 data-i18n="faq.title">
+                    Frequently asked questions
+                </h2>
+
+            </div>
+
+            <div class="faq-list">
+
+                <details>
+
+                    <summary data-i18n="faq.question1">
+                        How do classes work?
+                    </summary>
+
+                    <p data-i18n="faq.answer1">
+                        Classes are conducted live online.
+                        Group sessions last 60 minutes,
+                        with a maximum of five students.
+                    </p>
+
+                </details>
+
+                <details>
+
+                    <summary data-i18n="faq.question2">
+                        How much does a class cost?
+                    </summary>
+
+                    <p data-i18n="faq.answer2">
+                        Group classes cost $20 per person.
+                        Private classes cost $30 per hour.
+                    </p>
+
+                </details>
+
+                <details>
+
+                    <summary data-i18n="faq.question3">
+                        Can I book a private class?
+                    </summary>
+
+                    <p data-i18n="faq.answer3">
+                        Yes. Private classes are available
+                        on Fridays and Saturdays,
+                        subject to availability.
+                    </p>
+
+                </details>
+
+                <details>
+
+                    <summary data-i18n="faq.question4">
+                        How can I cancel my enrollment?
+                    </summary>
+
+                    <p data-i18n="faq.answer4">
+                        Use the My booking option.
+                        Cancellations more than 24 hours
+                        before class qualify for a full refund.
+                        Cancellations within 24 hours
+                        incur a 50% fee.
+                    </p>
+
+                </details>
+
+                <details>
+
+                    <summary data-i18n="faq.question5">
+                        How do I pay with Zelle?
+                    </summary>
+
+                    <p data-i18n="faq.answer5">
+                        Open the Zelle payment panel to
+                        access the QR code and payment
+                        instructions. Verify the recipient
+                        before sending money.
+                    </p>
+
+                    <button type="button"
+                            class="zelle-button"
+                            data-action="zelle"
+                            data-i18n="payment.button">
+                        Pay with Zelle
+                    </button>
+
+                </details>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+
+    <footer class="site-footer">
+
+        <div class="footer-grid">
+
+            <div class="footer-brand">
+
+                <h3>Hablemos Otro Idioma LLC</h3>
+
+                <p data-i18n="footer.slogan">
+                    Learn without borders.
+                </p>
+
+            <div class="social-links">
+
+    <a href="https://www.linkedin.com/in/jcarlos-diaznm"
+       target="_blank"
+       rel="noopener noreferrer"
+       aria-label="LinkedIn">
+
+        <svg xmlns="http://www.w3.org/2000/svg"
+             width="26"
+             height="26"
+             viewBox="0 0 24 24"
+             fill="#0A66C2"
+             aria-hidden="true">
+            <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 1 1 0-4.124 2.062 2.062 0 0 1 0 4.124zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0z"/>
+        </svg>
+
+    </a>
+
+    <a href="https://substack.com/@carlosdiazhn"
+       target="_blank"
+       rel="noopener noreferrer"
+       aria-label="Substack">
+
+        <svg xmlns="http://www.w3.org/2000/svg"
+             width="26"
+             height="26"
+             viewBox="0 0 24 24"
+             fill="#FF6719"
+             aria-hidden="true">
+            <path d="M22.539 8.242H1.46V5.406h21.08v2.836zM1.46 10.812V24L12 18.11 22.539 24V10.812H1.46zM22.539 0H1.46v2.836h21.08V0z"/>
+        </svg>
+
+    </a>
+
+</div>
+
+            </div>
+
+            <div class="footer-navigation">
+
+                <h4 data-i18n="footer.explore">
+                    Explore
+                </h4>
+
+                <a href="#program-section"
+                   data-i18n="nav.programs">
+                    Programs
+                </a>
+
+                <a href="#private-classes"
+                   data-i18n="booking.private">
+                    Private classes
+                </a>
+
+                <a href="#book"
+                   data-i18n="nav.schedule">
+                    Schedule
+                </a>
+
+                <a href="#instructor"
+                   data-i18n="nav.about">
+                    About
+                </a>
+
+                <a href="#faq">FAQ</a>
+
+            </div>
+
+            <div class="footer-payment">
+
+                <h4 data-i18n="footer.payment">
+                    Payment options
+                </h4>
+
+                <button type="button"
+                        class="zelle-button"
+                        data-action="zelle"
+                        data-i18n="payment.button">
+                    Pay with Zelle
+                </button>
+
+                <button type="button"
+                        class="footer-link"
+                        data-action="manage"
+                        data-i18n="nav.booking">
+                    My booking
+                </button>
+
+            </div>
+
+        </div>
+
+        <div class="footer-bottom">
+
+            <p>
+                &copy; <span id="current-year">2026</span>
+                Hablemos Otro Idioma LLC.
+            </p>
+
+            <a href="#home"
+               data-i18n="footer.top">
+                Back to top ↑
+            </a>
+
+        </div>
+
+    </footer>
+
+    <!-- Zelle dialog -->
+
+    <dialog id="zelle-dialog"
+            class="payment-dialog"
+            aria-labelledby="zelle-heading">
+
+        <button type="button"
+                class="dialog-close"
+                data-close="zelle-dialog"
+                aria-label="Close payment panel">
+            ×
+        </button>
+
+        <div class="zelle-payment">
+
+            <h2 id="zelle-heading">Zelle®</h2>
+
+            <h3 data-i18n="payment.scan">
+                Scan to pay
+            </h3>
+
+            <div class="zelle-qr">
+
+                <img src="assets/tranqr.webp"
+                     alt="Zelle payment QR code"
+                     loading="lazy">
+
+            </div>
+
+            <p class="zelle-number">
+                (505) 692-8033
+            </p>
+
+            <button type="button"
+                    class="button button-dark"
+                    data-action="copy-zelle"
+                    data-i18n="payment.copy">
+                Copy payment number
+            </button>
+
+            <p data-i18n="payment.instructions">
+                Open Zelle® in your mobile banking app.
+                Scan the QR code if supported, or copy
+                and enter the payment number manually.
+            </p>
+
+            <p data-i18n="payment.verify">
+                Verify the recipient and payment amount
+                before sending money.
+            </p>
+
+            <div id="copy-status"
+                 role="status"
+                 aria-live="polite">
+            </div>
+
+        </div>
+
+    </dialog>
+
+    <!-- Booking management dialog -->
+
+    <dialog id="booking-dialog"
+            class="booking-dialog"
+            aria-labelledby="manage-heading">
+
+        <button type="button"
+                class="dialog-close"
+                data-close="booking-dialog"
+                aria-label="Close booking management">
+            ×
+        </button>
+
+        <h2 id="manage-heading"
+            data-i18n="nav.booking">
+            My booking
+        </h2>
+
+        <div id="booking-management">
+
+            <!-- Generated by JavaScript -->
+
+        </div>
+
+    </dialog>
+
+    <!-- Reusable Zelle panel -->
+
+    <template id="zelle-template">
+
+        <div class="zelle-payment">
+
+            <h3>Zelle®</h3>
+
+            <div class="zelle-qr">
+
+                <img src="assets/tranqr.webp"
+                     alt="Zelle payment QR code"
+                     loading="lazy">
+
+            </div>
+
+            <strong class="zelle-number">
+                (505) 692-8033
+            </strong>
+
+            <button type="button"
+                    class="button button-dark"
+                    data-action="copy-zelle"
+                    data-i18n="payment.copy">
+                Copy payment number
+            </button>
+
+            <p data-i18n="payment.verify">
+                Open Zelle® in your mobile banking app.
+                Scan the QR code if supported, or copy
+                and enter the payment number manually.
+            </p>
+
+            <p data-i18n="payment.verify">
+                Verify the recipient and payment amount
+                before sending money.
+            </p>
+
+        </div>
+
+    </template>
+
+    <!-- Mobile enrollment -->
+
+    <div class="mobile-enrollment">
+
+        <button type="button"
+                class="zelle-button"
+                data-action="zelle">
+            Zelle®
+        </button>
+
+        <a href="#book"
+           class="button button-primary"
+           data-i18n="nav.enroll">
+            Enroll now
+        </a>
+
+    </div>
+
+    <div id="toast"
+         class="toast"
+         role="status"
+         aria-live="polite">
+    </div>
+
+    <noscript>
+        <p>
+            Please enable JavaScript to access scheduling,
+            enrollment and language switching.
+        </p>
+    </noscript>
+
+</div>
+
+</body>
+</html>

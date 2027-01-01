@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Retirement calculator | Hablemos Otro Idioma</title>
+<link rel="stylesheet" href="../../shared/site.css"><link rel="stylesheet" href="../../finance/finance.css"></head>
+<body><div id="hoi10"><header class="site-header"><div class="nav-container">
+<a class="logo" href="../../index.html">Hablemos <span>Otro Idioma</span></a>
+<div class="nav-actions"><a href="../../index.html" data-es="Inicio">Home</a><a href="../../finance/index.html" data-es="Finanzas">Finance</a>
+<button type="button" id="language-toggle" class="language-button">EN</button></div></div></header>
+<main class="finance-page"><h1 data-es="Calculadora de jubilación">Retirement calculator</h1>
+<section id="goal"><h2 data-es="Tu meta">Your goal</h2></section>
+<section id="fund"><h2 data-es="Fondo y costos">Funds and costs</h2><div class="presets"><button type="button" data-p="0" data-es="ETF indexado">Index ETF</button><button type="button" data-p="1" data-es="Fondo indexado">Index mutual fund</button><button type="button" data-p="2" data-es="Fondo activo">Active mutual fund</button></div></section>
+<section aria-live="polite"><p id="story"></p></section>
+<section><table id="sum"></table><div id="chart"></div></section>
+<section id="wdbox"><h2 data-es="¿Piensas retirar antes?">Thinking of withdrawing early?</h2><p id="warn" role="alert" hidden></p><p id="wd"></p></section>
+<section class="notes"><h2 data-es="Cómo se calcula">How it’s calculated</h2><p data-es="Depositas la misma cantidad al final de cada año. Se calculan el crecimiento, las comisiones, los costos de transacción y los impuestos.">You deposit the same amount at the end of each year. Growth, fees, trading costs and taxes are worked out.</p>
+<p class="caution" data-es="Supone un rendimiento y una inflación constantes. Los mercados varían. Los impuestos usan las tasas fijas que indiques. No incluye impuestos sobre dividendos, tramos fiscales ni límites de aportación. Es una estimación educativa, no asesoramiento financiero.">It assumes a steady return and inflation rate. Real markets vary. Tax uses the flat rates you enter. Dividend taxes, tax brackets and contribution limits are not included. This is an educational estimate, not financial advice.</p></section></main></div>
+<script src="text.js"></script><script src="calculator.js"></script><script src="display.js"></script>
+<script src="../../shared/site.js"></script></body></html>
